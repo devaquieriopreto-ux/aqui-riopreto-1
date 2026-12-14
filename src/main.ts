@@ -17,6 +17,7 @@ import { initSteps } from './modules/steps';
 import { initPhone } from './modules/phone';
 import { initMagnetic } from './modules/magnetic';
 import { initBriefing } from './modules/briefing';
+import { initPauta } from './modules/pauta';
 import { initWeather } from './modules/weather';
 import { initAccordion } from './modules/accordion';
 import { initFooter } from './modules/footer';
@@ -53,6 +54,7 @@ async function boot() {
   initAnchors(scroller, menu.close);
   initHeader();
   initBriefing();
+  initPauta();
   initAccordion();
   void initAlert();
   void initWeather();

@@ -62,7 +62,8 @@ function htmlPartials(supabaseUrl = ''): Plugin {
         return site.credit.url
           ? `<a class="credit__link" href="${escapeAttr(site.credit.url)}" target="_blank" rel="noopener">`
           : '<span class="credit__link">';
-      if (expr === 'credit:close') return site.credit.url ? '</a>' : '</span>';
+      if (expr === 'credit:close')
+        return site.credit.url ? '<span class="visually-hidden"> (abre o site em nova aba)</span></a>' : '</span>';
       const value = lookup(expr);
       if (value === undefined) throw new Error(`[partials] token desconhecido: ${match}`);
       return String(value);

@@ -29,8 +29,8 @@ export const site = {
   },
   credit: {
     name: 'CMK Cogit',
-    /** Preencha com o site/Instagram da CMK Cogit para o crédito do rodapé virar link. */
-    url: '',
+    /** Site da CMK Cogit: o crédito do rodapé vira link. */
+    url: 'https://www.cmkcogit.com.br',
   },
 } as const;
 

@@ -34,9 +34,12 @@ export async function fetchCategories() {
   return data;
 }
 
-export async function fetchUrgent() {
-  const { data } = await rest<Pick<FeedItem, 'slug' | 'title'>[]>(
-    'post_feed?select=slug,title&urgent_now=is.true&order=published_at.desc&limit=1',
+export type TickerItem = Pick<FeedItem, 'slug' | 'title' | 'published_at' | 'urgent_now'>;
+
+/** Manchete da faixa do topo: a urgente mais recente; se não houver, a última publicada. */
+export async function fetchTicker() {
+  const { data } = await rest<TickerItem[]>(
+    'post_feed?select=slug,title,published_at,urgent_now&order=urgent_now.desc,published_at.desc&limit=1',
     { timeout: 5000 },
   );
   return data[0] ?? null;

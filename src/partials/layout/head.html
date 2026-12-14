@@ -37,7 +37,7 @@
     if ('{{$intro}}' === '1' && !reduce && !seen) h.classList.add('is-intro');
     try {
       var alert = JSON.parse(sessionStorage.getItem('arp:alert') || 'null');
-      if (alert && alert.slug && sessionStorage.getItem('arp:alert-off') !== alert.slug) h.classList.add('has-alert');
+      if (alert && alert.slug && sessionStorage.getItem('arp:alert-off') !== alert.slug && (alert.urgent || location.pathname.indexOf('/acontece/') !== 0)) h.classList.add('has-alert');
     } catch (e) {}
     window.__arpFallback = setTimeout(function () {
       h.classList.remove('js', 'is-intro');

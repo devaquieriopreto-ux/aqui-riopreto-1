@@ -1,4 +1,4 @@
-import { $$ } from './gsap';
+import { $$, reduceMotion } from './gsap';
 import { site } from '../config';
 
 type Stats = { followers: number; posts: number | null; source: string };
@@ -13,14 +13,15 @@ function apply(s: Stats) {
   $$('[data-followers]').forEach((el) => (el.textContent = String(f)));
   $$('[data-count-followers]').forEach((el) => {
     el.dataset.count = String(f);
-    if (el.dataset.counted === '1') el.textContent = String(f);
+    // sem animação de contagem (movimento reduzido) o número é escrito direto
+    if (el.dataset.counted === '1' || reduceMotion) el.textContent = String(f);
   });
   if (s.posts && s.posts >= 1000) {
     const p = thousands(s.posts);
     $$('[data-posts]').forEach((el) => (el.textContent = String(p)));
     $$('[data-count-posts]').forEach((el) => {
       el.dataset.count = String(p);
-      if (el.dataset.counted === '1') el.textContent = String(p);
+      if (el.dataset.counted === '1' || reduceMotion) el.textContent = String(p);
     });
   }
 }

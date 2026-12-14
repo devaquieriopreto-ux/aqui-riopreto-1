@@ -1,0 +1,105 @@
+<section class="pbuilder panel panel--sand" id="montar" aria-labelledby="pbuilder-title">
+  <div class="container">
+    <div class="briefing pauta" data-pauta data-reveal="up">
+      <form class="briefing__form" data-pauta-form novalidate>
+        <div class="briefing__intro">
+          <p class="briefing__kicker pauta__kicker"><svg class="icon" aria-hidden="true"><use href="#i-send" /></svg> Monte sua sugestão</p>
+          <h2 class="briefing__title display" id="pbuilder-title">Responda rapidinho. A mensagem sai pronta pro Direct.</h2>
+        </div>
+
+        <fieldset class="briefing__group">
+          <legend><span>1</span> O que é?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="kind" value="um flagra" checked /><span>Flagra</span></label>
+            <label class="chip"><input type="radio" name="kind" value="um aviso para a cidade" /><span>Aviso pra cidade</span></label>
+            <label class="chip"><input type="radio" name="kind" value="uma indicação" /><span>Indicação</span></label>
+            <label class="chip"><input type="radio" name="kind" value="um evento" /><span>Evento</span></label>
+            <label class="chip"><input type="radio" name="kind" value="um pet perdido ou achado" /><span>Pet perdido/achado</span></label>
+            <label class="chip"><input type="radio" name="kind" value="um problema no bairro" /><span>Problema no bairro</span></label>
+            <label class="chip"><input type="radio" name="kind" value="outro" data-other /><span>Outro</span></label>
+          </div>
+          <label class="field field--other" data-other-for="kind" hidden>
+            <span class="field__label">Conta pra gente o que é</span>
+            <input type="text" name="kind_other" maxlength="80" placeholder="Ex.: homenagem a um vizinho" />
+          </label>
+        </fieldset>
+
+        <fieldset class="briefing__group briefing__group--fields">
+          <legend><span>2</span> Onde e quando?</legend>
+          <div class="fields">
+            <label class="field field--wide">
+              <span class="field__label">Bairro, rua ou lugar</span>
+              <input type="text" name="where" maxlength="100" placeholder="Ex.: Av. Bady Bassitt, perto da Represa" />
+            </label>
+          </div>
+          <div class="chips pauta__when">
+            <label class="chip"><input type="radio" name="when" value="agora há pouco" /><span>Agora há pouco</span></label>
+            <label class="chip"><input type="radio" name="when" value="hoje" /><span>Hoje</span></label>
+            <label class="chip"><input type="radio" name="when" value="ontem" /><span>Ontem</span></label>
+            <label class="chip"><input type="radio" name="when" value="data" data-other /><span>Outra data</span></label>
+            <label class="chip"><input type="radio" name="when" value="" checked /><span>Não sei / tanto faz</span></label>
+          </div>
+          <label class="field field--other field--date" data-other-for="when" hidden>
+            <span class="field__label">Qual data?</span>
+            <input type="date" name="when_date" />
+          </label>
+        </fieldset>
+
+        <fieldset class="briefing__group briefing__group--fields">
+          <legend><span>3</span> Conta o que aconteceu</legend>
+          <label class="field field--wide">
+            <span class="visually-hidden">O que aconteceu</span>
+            <textarea name="what" rows="3" maxlength="600" placeholder="Ex.: Um caminhão quebrou no meio da avenida e o trânsito está parado nos dois sentidos."></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="briefing__group">
+          <legend><span>4</span> Tem foto ou vídeo?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="media" value="foto" /><span>Tenho foto</span></label>
+            <label class="chip"><input type="radio" name="media" value="vídeo" /><span>Tenho vídeo</span></label>
+            <label class="chip"><input type="radio" name="media" value="foto e vídeo" /><span>Os dois</span></label>
+            <label class="chip"><input type="radio" name="media" value="" checked /><span>Só texto</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="briefing__group briefing__group--fields">
+          <legend><span>5</span> Crédito <small>(opcional)</small></legend>
+          <div class="fields">
+            <label class="field field--wide field--at"><span class="field__label">Seu Instagram</span><span class="field__at" aria-hidden="true">@</span><input type="text" name="instagram" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="seuperfil" /></label>
+          </div>
+          <div class="chips">
+            <label class="chip chip--check"><input type="checkbox" name="anon" value="1" /><span><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Prefiro não ser identificado</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="briefing__preview">
+        <div class="dm">
+          <div class="dm__bar">
+            <img class="dm__avatar" src="/brand/logo.webp" alt="" width="512" height="512" loading="lazy" />
+            <div class="dm__who"><strong>{{site.handle}} <svg class="dm__verified" aria-hidden="true"><use href="#i-verified" /></svg></strong><span>Aqui é Rio Preto · Direct</span></div>
+            <svg class="dm__logo" aria-hidden="true"><use href="#i-instagram" /></svg>
+          </div>
+          <div class="dm__chat">
+            <div class="dm__bubble">
+              <label class="visually-hidden" for="pauta-message">Mensagem que você vai mandar no Direct (você pode editar)</label>
+              <textarea class="wa__input" id="pauta-message" rows="6" maxlength="1500" data-pauta-text>Oi, Aqui é Rio Preto! Vim pelo site e tenho um flagra pra mandar.</textarea>
+            </div>
+          </div>
+        </div>
+        <div class="briefing__edit">
+          <p class="briefing__edit-hint" data-pauta-hint><svg class="icon" aria-hidden="true"><use href="#i-edit" /></svg> Toque na mensagem para editar do seu jeito.</p>
+          <button class="briefing__reset" type="button" data-pauta-reset hidden>Restaurar texto automático</button>
+        </div>
+        <a class="btn btn--ig btn--block" href="{{site.direct}}" target="_blank" rel="noopener" data-pauta-send>
+          <svg class="icon" aria-hidden="true"><use href="#i-send" /></svg>
+          <span>Copiar e abrir o Direct</span>
+          <svg class="icon btn__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+        <p class="pauta__status" role="status" data-pauta-status></p>
+        <p class="briefing__note">O Instagram não deixa a mensagem chegar preenchida. Por isso a gente copia o texto pra você: é só colar no Direct e anexar a foto ou o vídeo.</p>
+      </div>
+    </div>
+  </div>
+</section>

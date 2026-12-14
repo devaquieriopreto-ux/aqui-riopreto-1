@@ -30,7 +30,14 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 | `/painel/` | Painel da redação (fora do Google: `noindex`) |
 | `/sitemap.xml` | Gerado na hora com as matérias publicadas |
 
-A **faixa vermelha "Agora"** aparece no topo de todas as páginas quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha).
+**Onde o Acontece aparece:**
+- No cabeçalho: "Início" é o primeiro link e "Acontece" fica em vermelho, com o selo "Agora". No celular e no tablet, um botão vermelho "Acontece" fica ao lado do WhatsApp, e o menu também destaca o Acontece.
+- Na faixa do topo, em todas as páginas:
+  - **Vermelha "Agora"** quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha).
+  - **Escura "Últimas"** com a matéria mais recente quando não há urgente. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
+  - Quem fechar a faixa não a vê de novo até sair outra matéria (vale até fechar o navegador).
+- Nas páginas: as últimas notícias aparecem na home (primeira tela) e em Conteúdo ("Saiu agora no Acontece").
+- **Área da redação**: link discreto no rodapé (`/painel/`), fora do Google.
 
 ## Rodando
 
@@ -96,7 +103,12 @@ public/                    logo, capivara, favicons, og.jpg, manifest, robots, f
 4. **Páginas institucionais** com paginação animada entre elas e transição de página "tela que sobe".
 5. **Anuncie**: formatos + **montador de pedido** com 6 perguntas (objetivo, formatos, quando, material, ramo, contato). Toda opção "Outro" abre uma caixa de texto, e a mensagem do WhatsApp pode ser editada à mão antes de enviar.
 6. **No Instagram**: celular com o perfil em HTML/CSS, capas das últimas matérias, botão "Seguir" que vira "Seguindo" com coraçõezinhos e contador de seguidores.
-7. **Sugestões** (Direct), **Dúvidas** (accordion nativo `<details>`), **CTA** final e rodapé que se revela por baixo da página.
+7. **Conteúdo**: os sete assuntos (carrossel horizontal), os formatos do perfil (Reels, feed, Stories, Destaques, Acontece, Direct), o bloco do Instagram e as últimas notícias.
+8. **Sugestões**:
+   - O que vale mandar, em seis tipos.
+   - **Montador de sugestão**: tipo, onde e quando, o que aconteceu, foto/vídeo e crédito ou anonimato. O botão copia a mensagem e abre o Direct; o Instagram não aceita texto preenchido pelo link, por isso a cópia. A mensagem também pode ser editada à mão.
+   - Dicas para mandar bem, o que acontece depois e dúvidas.
+9. **Dúvidas** (accordion nativo `<details>`), **CTA** final e rodapé que se revela por baixo da página.
 
 ### "Tela que sobe"
 
@@ -177,7 +189,7 @@ O endereço usado em canonical, imagem de compartilhamento, JSON-LD, sitemap e r
 
 ## A confirmar com o cliente
 
-- **Crédito do rodapé**: `credit.url` em `src/config.ts` está vazio; com a URL da CMK Cogit preenchida, o crédito vira link.
+- **Sugestões**: os seis tipos (incluindo pet perdido/achado e problema no bairro), a resposta "Posso mandar sem aparecer? Pode" e "a gente confere antes" descrevem como o perfil trabalha; o time precisa confirmar que é assim mesmo.
 - **Números**: "18 mil publicações" foi lido de um print do perfil; vale conferir. Os 480 mil habitantes são do Censo IBGE 2022.
 - **Textos**: formatos de anúncio, passos e respostas do FAQ são propostas de texto, não condições comerciais. Ajustar com o time antes de publicar.
 - **Clima**: o plano gratuito do Open-Meteo é para uso não comercial (ver "Clima e seguidores").

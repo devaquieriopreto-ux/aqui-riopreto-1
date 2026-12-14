@@ -1,12 +1,13 @@
 import { $, gsap, reduceMotion, ScrollTrigger } from '../modules/gsap';
-import { fetchUrgent, supabaseReady } from './api';
-import { articleUrl } from './format';
+import { fetchTicker, supabaseReady, type TickerItem } from './api';
+import { articleUrl, relativeTime } from './format';
 
+/** O script do <head> lê esta mesma chave para reservar o espaço da faixa antes do bundle. */
 const CACHE = 'arp:alert';
 const OFF = 'arp:alert-off';
 const TTL = 2 * 60 * 1000;
 
-type Alert = { slug: string; title: string } | null;
+type Cached = { at: number; alert: TickerItem | null; slug?: string; urgent?: boolean };
 
 const read = <T>(k: string): T | null => {
   try {
@@ -24,7 +25,10 @@ const write = (k: string, v: unknown) => {
 };
 
 /**
- * Faixa vermelha "AGORA": aparece em todas as páginas quando há matéria marcada como urgente.
+ * Faixa do topo, em todas as páginas:
+ * - vermelha "AGORA" quando há matéria marcada como urgente;
+ * - escura "ÚLTIMAS" com a matéria mais recente quando não há urgente
+ *   (fica fora das páginas do Acontece, onde as notícias já estão na tela).
  * Fica em cache por 2 min na sessão (sem piscar entre páginas) e pode ser fechada.
  */
 export async function initAlert() {
@@ -32,14 +36,23 @@ export async function initAlert() {
   if (!bar || !supabaseReady) return;
   const html = document.documentElement;
   const link = $<HTMLAnchorElement>('[data-alert-link]', bar)!;
+  const tag = $('[data-alert-tag]', bar);
   const title = $('[data-alert-title]', bar)!;
+  const time = $('[data-alert-time]', bar);
+  const inAcontece = location.pathname.startsWith('/acontece/');
 
-  const show = (a: NonNullable<Alert>, animate: boolean) => {
+  const show = (a: TickerItem, animate: boolean) => {
     if (sessionStorage.getItem(OFF) === a.slug) return hide(false);
-    link.href = articleUrl(a.slug);
+    if (!a.urgent_now && inAcontece) return hide(false);
+    const url = articleUrl(a.slug);
+    link.href = url;
     title.textContent = a.title;
+    if (tag) tag.textContent = a.urgent_now ? 'Agora' : 'Últimas';
+    if (time) time.textContent = a.published_at ? relativeTime(a.published_at) : '';
+    bar.classList.toggle('alert--latest', !a.urgent_now);
+    link.setAttribute('aria-label', `${a.urgent_now ? 'Urgente' : 'Última notícia'}: ${a.title}`);
+    if (location.pathname.startsWith(url)) link.setAttribute('aria-current', 'page');
     bar.hidden = false;
-    if (location.pathname.startsWith(articleUrl(a.slug))) link.setAttribute('aria-current', 'page');
     const was = html.classList.contains('has-alert');
     html.classList.add('has-alert');
     if (animate && !was && !reduceMotion) gsap.from(bar, { yPercent: -100, duration: 0.7, ease: 'expo.out' });
@@ -56,23 +69,25 @@ export async function initAlert() {
   };
 
   $('[data-alert-close]', bar)?.addEventListener('click', () => {
-    const cached = read<{ at: number; alert: Alert }>(CACHE);
+    const cached = read<Cached>(CACHE);
     if (cached?.alert) write(OFF, cached.alert.slug);
     hide(true);
   });
 
-  const cached = read<{ at: number; alert: Alert }>(CACHE);
-  if (cached?.alert) show(cached.alert, false);
-  if (cached && Date.now() - cached.at < TTL) {
-    if (!cached.alert) hide(false);
+  const cached = read<Cached>(CACHE);
+  // cache antigo (antes da faixa "Últimas") não tem published_at: ignora
+  const usable = cached && (!cached.alert || 'published_at' in cached.alert) ? cached : null;
+  if (usable?.alert) show(usable.alert, false);
+  if (usable && Date.now() - usable.at < TTL) {
+    if (!usable.alert) hide(false);
     return;
   }
   try {
-    const alert = await fetchUrgent();
-    write(CACHE, { at: Date.now(), alert, slug: alert?.slug });
-    if (alert) show(alert, true);
+    const item = await fetchTicker();
+    write(CACHE, { at: Date.now(), alert: item, slug: item?.slug, urgent: !!item?.urgent_now } satisfies Cached);
+    if (item) show(item, !usable?.alert);
     else hide(false);
   } catch {
-    if (!cached?.alert) hide(false);
+    if (!usable?.alert) hide(false);
   }
 }

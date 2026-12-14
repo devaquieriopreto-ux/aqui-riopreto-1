@@ -6,7 +6,8 @@
 
   <nav class="nav" aria-label="Principal">
     <ul class="nav__list">
-      <li><a class="nav__link nav__link--live" href="/acontece/" data-nav="acontece"><span class="live-dot" aria-hidden="true"></span>Acontece</a></li>
+      <li><a class="nav__link" href="/" data-nav="home">Início</a></li>
+      <li><a class="nav__link nav__link--live" href="/acontece/" data-nav="acontece"><span class="live-dot" aria-hidden="true"></span>Acontece<span class="nav__badge" aria-hidden="true">Agora</span></a></li>
       <li><a class="nav__link" href="/sobre/" data-nav="sobre">Sobre</a></li>
       <li><a class="nav__link" href="/conteudo/" data-nav="conteudo">Conteúdo</a></li>
       <li><a class="nav__link" href="/anuncie/" data-nav="anuncie">Anuncie</a></li>
@@ -16,6 +17,7 @@
   </nav>
 
   <div class="header__actions">
+    <a class="header__live" href="/acontece/" data-nav="acontece"><span class="live-dot" aria-hidden="true"></span>Acontece</a>
     <a class="btn btn--sm btn--caramel header__cta" href="{{wa:Olá, Aqui é Rio Preto! Vim pelo site e quero anunciar.}}" target="_blank" rel="noopener">
       <svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg>
       <span>Anuncie</span><span class="visually-hidden"> pelo WhatsApp (abre em nova aba)</span>
