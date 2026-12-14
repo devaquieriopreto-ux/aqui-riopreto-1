@@ -42,8 +42,11 @@ export function errMsg(err: unknown): string {
   const m = e?.message ?? String(err);
   if (e?.code === '23505' || /duplicate key/.test(m)) return 'Já existe um item com esse endereço (slug).';
   if (e?.code === '42501' || /row-level security|permission denied/.test(m)) return 'Sem permissão: este usuário não é editor.';
-  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
-  if (/Email not confirmed/i.test(m)) return 'E-mail ainda não confirmado no Supabase.';
+  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos. Confira e tente de novo, ou use “Esqueci minha senha”.';
+  if (/Email not confirmed/i.test(m)) return 'Este e-mail ainda não foi confirmado. Peça para quem administra o site marcar o usuário como confirmado no Supabase.';
+  if (/rate limit|too many|only request this after/i.test(m) || e?.status === 429) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+  if (/user (is )?banned/i.test(m)) return 'Este acesso foi bloqueado. Fale com quem administra o site.';
+  if (/Unable to validate email|invalid format/i.test(m)) return 'Esse e-mail não parece certo. Confira e tente de novo.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Sem conexão com o servidor. Tente de novo.';
   if (/Payload too large|exceeded the maximum allowed size/i.test(m)) return 'Arquivo grande demais (máximo 5 MB).';
   if (/mime type/i.test(m)) return 'Formato de arquivo não aceito.';

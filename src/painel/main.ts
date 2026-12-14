@@ -6,6 +6,7 @@ import { editorView } from './views/editor';
 import { categoriesView } from './views/categories';
 import { importView } from './views/importer';
 import { settingsView } from './views/settings';
+import { helpView } from './views/help';
 
 const root = document.getElementById('painel')!;
 type Editor = { name: string; email: string };
@@ -21,8 +22,8 @@ const brand = () =>
     h('span', {}, h('strong', {}, 'Aqui é Rio Preto'), h('small', {}, 'Painel da redação')),
   );
 
-function screen(...children: Node[]) {
-  root.replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'auth__card' }, brand(), ...children)));
+function screen(...children: (Node | null)[]) {
+  root.replaceChildren(h('main', { class: 'auth' }, h('div', { class: 'auth__card' }, brand(), ...children)));
 }
 
 /* ------------------------------ sem configuração ------------------------------ */
@@ -39,35 +40,77 @@ function notConfigured() {
 }
 
 /* ------------------------------ login ------------------------------ */
+/** Para onde a pessoa queria ir (ex.: link "Nova publicação" da barra do site). */
+function intentNote() {
+  const hash = location.hash;
+  if (hash === '#/nova') return 'Depois de entrar, o editor de nova publicação abre direto.';
+  if (/^#\/(editar|materia)\//.test(hash)) return 'Depois de entrar, a matéria abre direto para edição.';
+  return '';
+}
+
 function loginView(message?: string) {
-  const email = h('input', { type: 'email', name: 'email', autocomplete: 'username', required: true, placeholder: 'voce@exemplo.com' }) as HTMLInputElement;
-  const pass = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true, minlength: 6 }) as HTMLInputElement;
-  const status = h('p', { class: 'auth__status', role: 'alert' }, message ?? '');
+  const email = h('input', { type: 'email', name: 'email', id: 'login-email', autocomplete: 'username', required: true, placeholder: 'voce@exemplo.com', inputmode: 'email' }) as HTMLInputElement;
+  const pass = h('input', { type: 'password', name: 'password', id: 'login-pass', autocomplete: 'current-password', required: true }) as HTMLInputElement;
+  const status = h('p', { class: 'auth__status', role: 'alert', id: 'login-status' }, message ?? '');
   const submit = h('button', { class: 'pbtn pbtn--primary pbtn--block', type: 'submit' }, 'Entrar') as HTMLButtonElement;
-  const form = h('form', { class: 'auth__form' },
+  const showPass = h('button', { class: 'auth__peek', type: 'button', 'aria-pressed': 'false', 'aria-controls': 'login-pass' }, 'Mostrar') as HTMLButtonElement;
+  showPass.addEventListener('click', () => {
+    const on = pass.type === 'password';
+    pass.type = on ? 'text' : 'password';
+    showPass.textContent = on ? 'Ocultar' : 'Mostrar';
+    showPass.setAttribute('aria-pressed', String(on));
+  });
+  const note = intentNote();
+  const form = h('form', { class: 'auth__form', novalidate: true },
     h('label', { class: 'pfield' }, h('span', {}, 'E-mail'), email),
-    h('label', { class: 'pfield' }, h('span', {}, 'Senha'), pass),
+    h('div', { class: 'pfield' }, h('label', { for: 'login-pass' }, 'Senha'), h('div', { class: 'auth__passrow' }, pass, showPass)),
     status,
     submit,
     h('button', { class: 'auth__link', type: 'button', onclick: () => forgotView(email.value) }, 'Esqueci minha senha'),
   ) as HTMLFormElement;
+  const fail = (msg: string, field: HTMLInputElement) => {
+    status.textContent = msg;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', 'login-status');
+    field.focus();
+  };
+  for (const f of [email, pass]) f.addEventListener('input', () => f.removeAttribute('aria-invalid'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    submit.disabled = true;
     status.textContent = '';
+    if (!email.value.trim()) return fail('Digite seu e-mail.', email);
+    if (!email.validity.valid) return fail('Esse e-mail não parece certo. Confira se tem @ e o domínio (ex.: nome@gmail.com).', email);
+    if (!pass.value) return fail('Digite sua senha.', pass);
+    submit.disabled = true;
+    submit.textContent = 'Entrando…';
     const { error } = await sb().auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
     submit.disabled = false;
-    if (error) status.textContent = errMsg(error);
+    submit.textContent = 'Entrar';
+    if (error) {
+      pass.value = '';
+      fail(errMsg(error), /e-mail ou senha/i.test(errMsg(error)) ? pass : email);
+    }
   });
-  screen(h('h1', { class: 'auth__title' }, 'Entrar no painel'), form);
+  screen(
+    h('p', { class: 'auth__kicker' }, 'Acesso restrito'),
+    h('h1', { class: 'auth__title' }, 'Área da redação do Aqui é Rio Preto'),
+    h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias do Acontece, que aparecem na página inicial e em ', h('a', { href: '/acontece/' }, '/acontece/'), '.'),
+    note ? h('p', { class: 'auth__note' }, note) : null,
+    form,
+    h('details', { class: 'auth__help' },
+      h('summary', {}, 'Ainda não tenho acesso'),
+      h('p', {}, 'O login é criado por quem administra o site (não existe cadastro aberto). Peça para te cadastrarem como editor com o seu e-mail. Depois de entrar, o menu “Como publicar” explica tudo passo a passo.'),
+    ),
+    h('a', { class: 'auth__back', href: '/' }, icon('i-arrow', 'icon icon--back'), 'Voltar para o site'),
+  );
   email.focus();
 }
 
 function forgotView(prefill = '') {
-  const email = h('input', { type: 'email', required: true, value: prefill, autocomplete: 'username' }) as HTMLInputElement;
-  const status = h('p', { class: 'auth__status', role: 'status' });
+  const email = h('input', { type: 'email', required: true, value: prefill, autocomplete: 'username', inputmode: 'email' }) as HTMLInputElement;
+  const status = h('p', { class: 'auth__status auth__status--info', role: 'status' });
   const submit = h('button', { class: 'pbtn pbtn--primary pbtn--block', type: 'submit' }, 'Enviar link') as HTMLButtonElement;
-  const form = h('form', { class: 'auth__form' },
+  const form = h('form', { class: 'auth__form', novalidate: true },
     h('label', { class: 'pfield' }, h('span', {}, 'E-mail cadastrado'), email),
     status,
     submit,
@@ -75,12 +118,25 @@ function forgotView(prefill = '') {
   ) as HTMLFormElement;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    status.textContent = '';
+    if (!email.value.trim() || !email.validity.valid) {
+      status.textContent = 'Digite o e-mail que você usa para entrar no painel.';
+      email.focus();
+      return;
+    }
     submit.disabled = true;
     const { error } = await sb().auth.resetPasswordForEmail(email.value.trim(), { redirectTo: `${location.origin}/painel/` });
     submit.disabled = false;
-    status.textContent = error ? errMsg(error) : 'Pronto! Se o e-mail estiver cadastrado, chega um link para criar uma nova senha.';
+    status.textContent = error
+      ? errMsg(error)
+      : 'Pronto! Se o e-mail estiver cadastrado, chega em alguns minutos um link para criar uma nova senha (veja também o spam). O link abre esta mesma página.';
   });
-  screen(h('h1', { class: 'auth__title' }, 'Recuperar senha'), form);
+  screen(
+    h('h1', { class: 'auth__title' }, 'Recuperar senha'),
+    h('p', { class: 'auth__intro' }, 'Mandamos um link para o seu e-mail. Ao abrir, você cria uma senha nova e já entra no painel.'),
+    form,
+  );
+  email.focus();
 }
 
 export function newPasswordForm(onDone: () => void) {
@@ -115,8 +171,8 @@ export function newPasswordForm(onDone: () => void) {
 function notEditor(email: string) {
   screen(
     h('h1', { class: 'auth__title' }, 'Sem acesso de editor'),
-    h('p', {}, `O usuário ${email} entrou, mas ainda não está na lista de editores.`),
-    h('p', { class: 'auth__muted' }, 'No Supabase → SQL Editor, rode:'),
+    h('p', {}, `A senha está certa e o usuário ${email} entrou, mas ainda não está na lista de editores, então não pode publicar.`),
+    h('p', { class: 'auth__muted' }, 'Quem administra o site libera o acesso no Supabase → SQL Editor, rodando:'),
     h('pre', { class: 'auth__code' }, `insert into public.editors (user_id, email, name)\nselect id, email, 'Redação' from auth.users\nwhere email = '${email}';`),
     h('button', { class: 'pbtn pbtn--ghost pbtn--block', type: 'button', onclick: () => void sb().auth.signOut() }, 'Sair'),
   );
@@ -124,11 +180,12 @@ function notEditor(email: string) {
 
 /* ------------------------------ app ------------------------------ */
 const NAV = [
-  { href: '#/materias', label: 'Matérias', icon: 'i-layers' },
-  { href: '#/nova', label: 'Nova matéria', icon: 'i-edit' },
-  { href: '#/categorias', label: 'Categorias', icon: 'i-pin' },
-  { href: '#/importar', label: 'Importar', icon: 'i-arrow-down' },
-  { href: '#/ajustes', label: 'Ajustes', icon: 'i-star' },
+  { href: '#/materias', label: 'Publicações', short: 'Lista', icon: 'i-layers' },
+  { href: '#/nova', label: 'Nova publicação', short: 'Nova', icon: 'i-plus', primary: true },
+  { href: '#/categorias', label: 'Categorias', short: 'Categorias', icon: 'i-pin' },
+  { href: '#/importar', label: 'Importar', short: 'Importar', icon: 'i-arrow-down' },
+  { href: '#/ajustes', label: 'Ajustes', short: 'Ajustes', icon: 'i-star' },
+  { href: '#/ajuda', label: 'Como publicar', short: 'Ajuda', icon: 'i-help' },
 ];
 
 let main: HTMLElement | null = null;
@@ -136,7 +193,13 @@ let main: HTMLElement | null = null;
 function shell() {
   main = h('main', { class: 'pmain', id: 'conteudo', tabindex: '-1' });
   const nav = h('nav', { class: 'pnav', 'aria-label': 'Painel' },
-    ...NAV.map((n) => h('a', { href: n.href, class: 'pnav__link', 'data-route': n.href }, icon(n.icon), h('span', {}, n.label))),
+    ...NAV.map((n) =>
+      h('a', { href: n.href, class: `pnav__link${n.primary ? ' pnav__link--primary' : ''}`, 'data-route': n.href, 'aria-label': n.label },
+        icon(n.icon),
+        h('span', { class: 'pnav__label', 'aria-hidden': 'true' }, n.label),
+        h('span', { class: 'pnav__short', 'aria-hidden': 'true' }, n.short),
+      ),
+    ),
   );
   const side = h('aside', { class: 'pside' },
     brand(),
@@ -166,7 +229,7 @@ async function route() {
   if (!main) shell();
   const hash = location.hash || '#/materias';
   document.querySelectorAll<HTMLAnchorElement>('.pnav__link').forEach((a) => {
-    const on = hash === a.dataset.route || (a.dataset.route === '#/materias' && hash.startsWith('#/editar'));
+    const on = hash === a.dataset.route || (a.dataset.route === '#/materias' && /^#\/(editar|materia)\//.test(hash));
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
@@ -175,7 +238,9 @@ async function route() {
   target.replaceChildren(h('p', { class: 'ploading' }, 'Carregando…'));
   try {
     if (view === 'nova') await editorView(target, null);
-    else if (view === 'editar' && arg) await editorView(target, arg);
+    else if (view === 'editar' && arg) await editorView(target, decodeURIComponent(arg));
+    else if (view === 'materia' && arg) await editBySlug(target, decodeURIComponent(arg));
+    else if (view === 'ajuda') helpView(target, arg);
     else if (view === 'categorias') await categoriesView(target);
     else if (view === 'importar') await importView(target);
     else if (view === 'ajustes') await settingsView(target, me);
@@ -184,7 +249,26 @@ async function route() {
     target.replaceChildren(h('div', { class: 'pempty' }, h('p', {}, `Erro: ${errMsg(err)}`)));
   }
   target.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  if (view !== 'ajuda' || !arg) window.scrollTo(0, 0);
+}
+
+/** Link "Editar esta matéria" da barra do site: chega com o endereço (slug), não com o id. */
+async function editBySlug(target: HTMLElement, slug: string) {
+  const { data, error } = await sb().from('posts').select('id').eq('slug', slug).maybeSingle();
+  if (error) throw error;
+  if (!data) {
+    target.replaceChildren(
+      h('div', { class: 'pempty' },
+        h('p', {}, `Não encontrei nenhuma publicação com o endereço “${slug}”. Ela pode ter sido excluída ou o endereço mudou.`),
+        h('a', { class: 'pbtn pbtn--ghost', href: '#/materias' }, 'Ver todas as publicações'),
+      ),
+    );
+    return;
+  }
+  const id = (data as { id: string }).id;
+  history.replaceState(null, '', `#/editar/${id}`);
+  lastHash = location.hash;
+  await editorView(target, id);
 }
 window.addEventListener('hashchange', () => void route());
 

@@ -1,0 +1,116 @@
+/* Barra da redação: só aparece para quem tem sessão do painel neste navegador. */
+.rbar {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 80; /* abaixo do header (100) e do menu (90) */
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  color: #fbf6ee;
+  background: #0b0d12;
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.55);
+  font-family: var(--ff-body, system-ui, sans-serif);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+.rbar__tag {
+  padding: 0 0.5rem 0 0.6rem;
+  color: #c9c3b8;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rbar__btn,
+.rbar__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  color: #fbf6ee;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.rbar__btn:hover,
+.rbar__close:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.rbar__btn--primary {
+  border-color: #1f60d6;
+  color: #fff;
+  background: #1f60d6;
+}
+.rbar__btn--primary:hover {
+  background: #1a52bb;
+}
+.rbar__close {
+  width: 2.5rem;
+  padding: 0;
+  border-color: transparent;
+  color: #c9c3b8;
+}
+.rbar .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.rbar__btn:focus-visible,
+.rbar__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.rbar__short {
+  display: none;
+}
+/* o rodapé fica "grudado" embaixo: abre espaço para a barra não cobrir o crédito */
+body.has-rbar .footer {
+  padding-bottom: 4.75rem;
+}
+
+/* celular: barra de ponta a ponta, rótulos curtos, sem cobrir o fim da página */
+@media (max-width: 640px) {
+  .rbar {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    max-width: none;
+    justify-content: space-between;
+  }
+  .rbar__tag {
+    display: none;
+  }
+  .rbar__btn {
+    flex: 1 1 auto;
+    padding: 0 0.6rem;
+  }
+  .rbar__short {
+    display: inline;
+  }
+  .rbar__long {
+    display: none;
+  }
+  body.has-rbar .footer {
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbar__btn,
+  .rbar__close {
+    transition: none;
+  }
+}
