@@ -51,8 +51,8 @@ export async function listView(el: HTMLElement) {
 
   el.replaceChildren(
     h('header', { class: 'phead' },
-      h('div', {}, h('h1', { class: 'phead__title' }, 'Matérias'), h('p', { class: 'phead__sub' }, 'Crie, edite, agende e marque como urgente.')),
-      h('a', { class: 'pbtn pbtn--primary', href: '#/nova' }, icon('i-plus'), 'Nova matéria'),
+      h('div', {}, h('h1', { class: 'phead__title' }, 'Publicações'), h('p', { class: 'phead__sub' }, 'As matérias do Acontece: crie, edite, agende e marque como urgente.')),
+      h('a', { class: 'pbtn pbtn--primary pbtn--lg', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
     ),
     h('div', { class: 'ptoolbar' }, chips, search),
     counter,
@@ -84,10 +84,12 @@ export async function listView(el: HTMLElement) {
     const rows = (data ?? []) as unknown as Row[];
     if (!rows.length) {
       tbody.replaceChildren(
-        h('div', { class: 'pempty' },
-          h('p', {}, state.q || state.filter !== 'todas' ? 'Nada encontrado com esse filtro.' : 'Nenhuma matéria ainda.'),
-          h('a', { class: 'pbtn pbtn--primary', href: '#/nova' }, 'Escrever a primeira'),
-        ),
+        state.q || state.filter !== 'todas'
+          ? h('div', { class: 'pempty' },
+              h('p', {}, 'Nada encontrado com esse filtro.'),
+              h('a', { class: 'pbtn pbtn--primary', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
+            )
+          : firstTime(),
       );
     } else tbody.replaceChildren(...rows.map(rowEl));
     renderPager();
@@ -158,4 +160,25 @@ export async function listView(el: HTMLElement) {
   }
 
   await load();
+}
+
+/** Primeira vez no painel: nada publicado ainda. */
+function firstTime() {
+  const step = (n: number, title: string, text: string) =>
+    h('li', { class: 'pfirst__step' }, h('span', { class: 'pfirst__n', 'aria-hidden': 'true' }, String(n)), h('div', {}, h('strong', {}, title), h('p', {}, text)));
+  return h('section', { class: 'pfirst', 'aria-labelledby': 'pfirst-t' },
+    h('h2', { class: 'pfirst__title', id: 'pfirst-t' }, 'Escreva sua primeira publicação'),
+    h('p', { class: 'pfirst__lead' }, 'Ainda não há nenhuma matéria no Acontece. Leva poucos minutos:'),
+    h('ol', { class: 'pfirst__steps' },
+      step(1, 'Clique em “Nova publicação”', 'Escreva o título e a linha fina (o resumo que aparece no compartilhamento).'),
+      step(2, 'Coloque a capa e a categoria', 'Arraste uma foto para o quadro da capa e escolha a categoria na coluna da direita.'),
+      step(3, 'Escreva o texto', 'Em blocos: texto, imagem, vídeo do YouTube ou post do Instagram.'),
+      step(4, 'Publique', 'Escolha “Publicar agora”, “Agendar” ou “Rascunho” e clique no botão azul. Pronto: aparece na página inicial e em /acontece/.'),
+    ),
+    h('div', { class: 'pfirst__actions' },
+      h('a', { class: 'pbtn pbtn--primary pbtn--lg', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
+      h('a', { class: 'pbtn pbtn--ghost', href: '#/ajuda' }, icon('i-help'), 'Como publicar (passo a passo)'),
+      h('a', { class: 'pbtn pbtn--ghost', href: '#/importar' }, icon('i-arrow-down'), 'Trazer matérias de outro site'),
+    ),
+  );
 }

@@ -271,7 +271,8 @@ export async function editorView(el: HTMLElement, id: string | null) {
     urgentField.hidden = !urgent.checked;
     saveBtn.lastChild!.textContent = getMode() === 'draft' ? 'Salvar rascunho' : getMode() === 'schedule' ? 'Agendar' : currentStatus() === 'publicada' ? 'Atualizar' : 'Publicar';
   };
-  const currentStatus = () => (post ? situation({ status: post.status, published_at: originalPublishedAt }) : 'rascunho');
+  let savedStatus: PostRow['status'] | null = post?.status ?? null;
+  const currentStatus = () => (savedStatus ? situation({ status: savedStatus, published_at: originalPublishedAt }) : 'rascunho');
 
   /* ---------------- ações ---------------- */
   const saveBtn = h('button', { type: 'button', class: 'pbtn pbtn--primary', onclick: () => void save() }, icon('i-check'), 'Salvar') as HTMLButtonElement;
@@ -279,6 +280,8 @@ export async function editorView(el: HTMLElement, id: string | null) {
   const viewLink = h('a', { class: 'pbtn pbtn--ghost', target: '_blank', rel: 'noopener', hidden: true }, icon('i-arrow-up-right'), 'Ver no site') as HTMLAnchorElement;
   const deleteBtn = h('button', { type: 'button', class: 'pbtn pbtn--ghost pbtn--icon-danger', hidden: !post, onclick: () => void remove() }, 'Excluir') as HTMLButtonElement;
   const savedInfo = h('p', { class: 'psaved', 'aria-live': 'polite' });
+  const pageTitle = h('h1', { class: 'phead__title' }, post ? 'Editar publicação' : 'Nova publicação');
+  const doneBox = h('section', { class: 'pdone', hidden: true, 'aria-labelledby': 'pdone-t' });
   const restoreBar = h('div', { class: 'prestore', hidden: true });
   const meta = h('p', { class: 'pcount' });
 
@@ -433,7 +436,10 @@ export async function editorView(el: HTMLElement, id: string | null) {
         viewLink.hidden = sit !== 'publicada';
         viewLink.href = `/acontece/${saved.slug}/`;
         if (post) post.status = saved.status;
+        savedStatus = saved.status;
+        pageTitle.textContent = 'Editar publicação';
         syncMode();
+        showDone(sit, saved, s);
         return;
       }
       throw new Error('Não foi possível gerar um endereço único.');
@@ -442,6 +448,42 @@ export async function editorView(el: HTMLElement, id: string | null) {
     } finally {
       saveBtn.disabled = false;
     }
+  }
+
+  /** Depois de salvar: diz onde a publicação aparece e dá o link para ver no site. */
+  function showDone(sit: ReturnType<typeof situation>, saved: Pick<PostRow, 'slug' | 'published_at'>, s: Snapshot) {
+    const url = `/acontece/${saved.slug}/`;
+    const when = saved.published_at
+      ? new Date(saved.published_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+      : '';
+    const places = h('ul', { class: 'pdone__list' },
+      h('li', {}, h('strong', {}, 'Página inicial'), s.is_featured ? ', com o card grande de destaque' : ', nas últimas notícias'),
+      h('li', {}, h('strong', {}, 'Acontece'), ' (', h('a', { href: '/acontece/', target: '_blank', rel: 'noopener' }, '/acontece/'), ')'),
+      h('li', {}, h('strong', {}, 'Endereço próprio'), ': ', h('code', {}, url)),
+      s.is_urgent ? h('li', {}, h('strong', {}, 'Faixa vermelha “Agora”'), ' no topo de todas as páginas') : null,
+    );
+    const title =
+      sit === 'publicada' ? 'Publicada! Já está no site.' : sit === 'agendada' ? `Agendada para ${when}.` : 'Rascunho salvo.';
+    const text =
+      sit === 'publicada'
+        ? 'Onde ela aparece (pode levar até um minuto):'
+        : sit === 'agendada'
+          ? 'Ela entra no site sozinha nesse horário, nestes lugares:'
+          : 'Só a redação vê. Para colocar no site, escolha “Publicar agora” ou “Agendar” e salve de novo.';
+    const heading = h('h2', { class: 'pdone__title', id: 'pdone-t', tabindex: '-1' }, icon('i-check'), title);
+    doneBox.className = `pdone pdone--${sit}`;
+    doneBox.replaceChildren(
+      h('div', { class: 'pdone__text' }, heading, h('p', {}, text), sit === 'rascunho' ? null : places),
+      h('div', { class: 'pdone__actions' },
+        sit === 'publicada' ? h('a', { class: 'pbtn pbtn--primary', href: url, target: '_blank', rel: 'noopener' }, icon('i-arrow-up-right'), 'Ver no site') : null,
+        h('a', { class: 'pbtn pbtn--ghost', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
+        h('a', { class: 'pbtn pbtn--ghost', href: '#/materias' }, 'Ver todas'),
+        h('button', { type: 'button', class: 'pbtn pbtn--ghost pbtn--sm', 'aria-label': 'Fechar aviso', onclick: () => { doneBox.hidden = true; } }, icon('i-close')),
+      ),
+    );
+    doneBox.hidden = false;
+    doneBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    heading.focus({ preventScroll: true });
   }
 
   async function remove() {
@@ -541,12 +583,13 @@ export async function editorView(el: HTMLElement, id: string | null) {
   el.replaceChildren(
     h('header', { class: 'phead' },
       h('div', {},
-        h('a', { class: 'pback', href: '#/materias' }, icon('i-arrow', 'icon icon--back'), 'Matérias'),
-        h('h1', { class: 'phead__title' }, post ? 'Editar matéria' : 'Nova matéria'),
+        h('a', { class: 'pback', href: '#/materias' }, icon('i-arrow', 'icon icon--back'), 'Publicações'),
+        pageTitle,
       ),
-      h('div', { class: 'phead__actions' }, savedInfo),
+      h('div', { class: 'phead__actions' }, savedInfo, h('a', { class: 'pbtn pbtn--ghost pbtn--sm', href: '#/ajuda/criar' }, icon('i-help'), 'Como publicar')),
     ),
     restoreBar,
+    doneBox,
     h('div', { class: 'peditor' },
       h('div', { class: 'peditor__main' },
         h('section', { class: 'pcard' }, title, subtitle),

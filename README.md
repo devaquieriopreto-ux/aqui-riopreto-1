@@ -141,8 +141,14 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
 
 ## Painel da redação (`/painel`)
 
-- **Matérias**: lista com filtros (rascunhos, agendadas, publicadas, urgentes), busca, botão rápido de "Urgente", ver no site, editar, excluir.
-- **Editor**: título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha) e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair.
+**Como chegar**: `https://SEU-DOMINIO/painel/` (há também um link discreto "Área da redação" no rodapé). Login por e-mail e senha; a tela explica o que é, mostra erros claros ("E-mail ou senha incorretos", "Muitas tentativas…") e tem **Esqueci minha senha**. Não existe cadastro aberto: quem administra cria os editores (ver abaixo).
+
+**Barra da redação no site**: depois de entrar no painel uma vez, o navegador fica lembrado e, navegando pelo site, aparece embaixo uma barrinha com **Nova publicação**, **Editar esta matéria** (dentro de uma matéria) e **Painel** (o "×" esconde nesta aba). Para leitores nada aparece: o site só verifica se existe a chave `arp-painel` no `localStorage`; o supabase-js e o código da barra (`src/news/redacao-bar.ts`, chunk separado) nem são baixados.
+
+**Atalhos (deep links)**: `/painel/#/nova` (nova publicação), `/painel/#/editar/<id>`, `/painel/#/materia/<endereço>` (abre a matéria pelo slug; é o que a barra usa) e `/painel/#/ajuda` (passo a passo). Sem login, a tela de entrar avisa e abre o destino depois.
+
+- **Publicações**: lista com filtros (rascunhos, agendadas, publicadas, urgentes), busca, botão rápido de "Urgente", ver no site, editar, excluir. Na primeira vez (nada publicado), mostra "Escreva sua primeira publicação" com 4 passos.
+- **Nova publicação** (botão azul em destaque no menu): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora") e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
 - **Categorias**: criar, renomear, reordenar (é a ordem dos filtros no site), excluir.
 - **Importar**: traz matérias de uma base existente, sempre com revisão antes de gravar:
   - **WordPress**: Ferramentas → Exportar → Posts (arquivo `.xml`). Traz título, texto (parágrafos, imagens com legenda, vídeos do YouTube), resumo, data, categoria, autor e imagem destacada. Ignora páginas, anexos e lixeira.
@@ -150,6 +156,19 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
   - **JSON**: lista de objetos com `title`, `subtitle`, `category`, `published_at`, `cover_url` e `html`.
   - Opções: importar tudo como rascunho (recomendado), criar categorias que faltam e copiar as capas para o Supabase. Reenviar o mesmo arquivo do WordPress não duplica nada.
 - **Ajustes**: número de seguidores manual (usado enquanto o automático não estiver ligado), trocar senha, sair.
+- **Como publicar** (`#/ajuda`): passo a passo dentro do painel (entrar, criar, capa, categoria, publicar/agendar/rascunho, onde aparece, urgente, editar, importar, adicionar editor).
+
+### Adicionar outro editor
+
+1. Supabase → **Authentication → Users → Add user → Create new user**: e-mail + senha provisória, marque **Auto Confirm User**.
+2. Supabase → **SQL Editor**:
+   ```sql
+   insert into public.editors (user_id, email, name)
+   select id, email, 'Nome da pessoa' from auth.users where email = 'pessoa@exemplo.com';
+   ```
+3. Mande à pessoa o endereço `/painel/`, o e-mail e a senha provisória (ela troca em **Ajustes**).
+
+Para tirar o acesso: `delete from public.editors where email = 'pessoa@exemplo.com';`. Sem a linha em `editors` a pessoa até entra, mas o painel mostra "Sem acesso de editor" e o banco (RLS) recusa qualquer gravação.
 
 ## Clima e seguidores
 
