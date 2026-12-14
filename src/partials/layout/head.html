@@ -4,7 +4,7 @@
 <meta name="description" content="{{$description}}" />
 <meta name="theme-color" content="#1F60D6" />
 <meta name="color-scheme" content="light" />
-<meta name="robots" content="{{$robots}}" />
+<meta name="robots" content="{{seo:robots:{{$robots}}}}" />
 <link rel="canonical" href="{{site.url}}{{$path}}" data-canonical />
 
 <meta property="og:type" content="{{$ogtype}}" />
@@ -14,8 +14,20 @@
 <meta property="og:description" content="{{$description}}" data-og="description" />
 <meta property="og:url" content="{{site.url}}{{$path}}" data-og="url" />
 <meta property="og:image" content="{{site.url}}/og.jpg" data-og="image" />
+<meta property="og:image:width" content="1200" data-og="image:width" />
+<meta property="og:image:height" content="630" data-og="image:height" />
+<meta property="og:image:type" content="image/jpeg" data-og="image:type" />
 <meta property="og:image:alt" content="Capivara de óculos escuros, mascote do Aqui é Rio Preto, sobre fundo azul" data-og="image:alt" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{$title}}" data-og="twitter:title" />
+<meta name="twitter:description" content="{{$description}}" data-og="twitter:description" />
+<meta name="twitter:image" content="{{site.url}}/og.jpg" data-og="twitter:image" />
+<meta name="author" content="Aqui é Rio Preto" />
+<meta name="geo.region" content="BR-SP" />
+<meta name="geo.placename" content="São José do Rio Preto" />
+<link rel="alternate" type="application/rss+xml" title="Acontece — Aqui é Rio Preto" href="/feed.xml" />
+{{seo:verification}}
+{{seo:crumb:{{$path}}|{{$title}}|{{$ogtype}}}}
 
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />

@@ -66,6 +66,102 @@ async function fetchPost(slug: string) {
   return { configured: true as const, post };
 }
 
+/* ------------------------------------------------------------------------------------------
+ * Corpo da matéria em HTML no servidor: o Google, o Bing e quem está sem JavaScript leem o
+ * texto completo direto do HTML. No navegador, o script redesenha o corpo com a versão rica.
+ * Segurança: nada do HTML do editor passa direto. Só recriamos tags de uma lista fechada,
+ * SEM atributos (exceto href http/https dos links, escapado); todo texto é escapado.
+ * ---------------------------------------------------------------------------------------- */
+const KEEP = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'strong', 'b', 'em', 'i', 'u', 's', 'br', 'a']);
+const RENAME: Record<string, string> = { b: 'strong', i: 'em', h1: 'h2', h4: 'h3' };
+const httpUrl = (raw: string) => {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch {
+    return '';
+  }
+};
+const decodeEntities = (s: string) =>
+  s
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([\da-f]+);/gi, (_m, d: string) => String.fromCodePoint(parseInt(d, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+export function textHtmlToSafe(html: string): string {
+  let out = '';
+  const open: string[] = [];
+  // remove blocos cujo conteúdo nunca é texto
+  const clean = html.replace(/<(script|style|template|iframe|object|svg|math)\b[\s\S]*?<\/\1\s*>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const re = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>|([^<]+)|</g;
+  for (let m = re.exec(clean); m; m = re.exec(clean)) {
+    if (m[3] !== undefined || m[0] === '<') {
+      out += esc(decodeEntities(m[3] ?? '<'));
+      continue;
+    }
+    const closing = m[0].startsWith('</');
+    let tag = m[1]!.toLowerCase();
+    tag = RENAME[tag] ?? tag;
+    if (!KEEP.has(tag)) continue;
+    if (tag === 'br') {
+      if (!closing) out += '<br>';
+      continue;
+    }
+    if (closing) {
+      const i = open.lastIndexOf(tag);
+      if (i === -1) continue;
+      while (open.length > i) out += `</${open.pop()}>`;
+      continue;
+    }
+    // <li> e <p> não se aninham: abrir um novo fecha o anterior (como o navegador faz)
+    if ((tag === 'li' || tag === 'p') && open[open.length - 1] === tag) out += `</${open.pop()}>`;
+    if (tag === 'a') {
+      const href = httpUrl(decodeEntities(m[2]!.match(/href\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i)?.slice(2).find((v) => v !== undefined) ?? ''));
+      if (!href) continue;
+      out += `<a href="${esc(href)}" rel="noopener">`;
+    } else out += `<${tag}>`;
+    open.push(tag);
+  }
+  while (open.length) out += `</${open.pop()}>`;
+  return out;
+}
+
+type BlockIn = { type?: unknown; html?: unknown; url?: unknown; alt?: unknown; caption?: unknown; credit?: unknown; label?: unknown };
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+
+export function blocksToHtml(blocks: unknown): string {
+  if (!Array.isArray(blocks)) return '';
+  return (blocks as BlockIn[])
+    .map((b) => {
+      if (!b || typeof b !== 'object') return '';
+      if (b.type === 'text') {
+        const h = textHtmlToSafe(str(b.html));
+        return h.replace(/<[^>]+>/g, '').trim() ? `<div class="prose__text">${h}</div>` : '';
+      }
+      if (b.type === 'image') {
+        const src = httpUrl(str(b.url));
+        if (!src) return '';
+        const cap = [str(b.caption) && esc(str(b.caption)), str(b.credit) && `<span class="prose__credit">Foto: ${esc(str(b.credit))}</span>`].filter(Boolean).join('');
+        return `<figure class="prose__figure"><img src="${esc(src)}" alt="${esc(str(b.alt))}" loading="lazy" decoding="async" />${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+      }
+      if (b.type === 'embed' || b.type === 'link') {
+        const href = httpUrl(str(b.url));
+        if (!href) return '';
+        return `<p><a class="prose__link" href="${esc(href)}" rel="noopener nofollow">${esc(str(b.label) || href)}</a></p>`;
+      }
+      return '';
+    })
+    .join('');
+}
+
+/** Texto puro (para contagem de palavras do JSON-LD). */
+const plainText = (html: string) => decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+
 /** Troca o atributo content/href da tag que tem o marcador indicado. */
 const setAttr = (html: string, marker: string, attr: 'content' | 'href', value: string) =>
   html.replace(new RegExp(`<(meta|link)\\b[^>]*${marker}[^>]*>`), (tag) =>
@@ -132,29 +228,74 @@ export async function GET(request: Request): Promise<Response> {
   html = setAttr(html, 'data-og="url"', 'content', pageUrl);
   html = setAttr(html, 'data-og="image"', 'content', image);
   html = setAttr(html, 'data-og="image:alt"', 'content', post.cover_alt || post.title);
+  html = setAttr(html, 'data-og="twitter:title"', 'content', post.title);
+  html = setAttr(html, 'data-og="twitter:description"', 'content', desc);
+  html = setAttr(html, 'data-og="twitter:image"', 'content', image);
+  // tamanho/tipo só valem para a imagem padrão (og.jpg); a capa tem medidas próprias
+  if (image !== `${SITE}/og.jpg`) html = html.replace(/<meta\b[^>]*data-og="image:(width|height|type)"[^>]*>\s*/g, '');
+  const bodyHtml = blocksToHtml(post.body);
+  const words = plainText(bodyHtml).split(' ').filter(Boolean).length;
 
+  const org = {
+    '@type': 'NewsMediaOrganization',
+    '@id': `${SITE}/#org`,
+    name: 'Aqui é Rio Preto',
+    url: `${SITE}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png`, width: 512, height: 512 },
+  };
   const ld = {
     '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: post.title.slice(0, 110),
-    description: desc,
-    image: [image],
-    datePublished: post.published_at,
-    dateModified: post.updated_at,
-    mainEntityOfPage: pageUrl,
-    articleSection: post.category_name ?? undefined,
-    author: { '@type': 'Organization', name: post.author_name || 'Aqui é Rio Preto', url: SITE },
-    publisher: { '@type': 'NewsMediaOrganization', name: 'Aqui é Rio Preto', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
+    '@graph': [
+      {
+        '@type': 'NewsArticle',
+        '@id': `${pageUrl}#materia`,
+        headline: post.title.slice(0, 110),
+        description: desc,
+        image: [image],
+        datePublished: post.published_at,
+        dateModified: post.updated_at,
+        inLanguage: 'pt-BR',
+        isAccessibleForFree: true,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+        articleSection: post.category_name ?? undefined,
+        wordCount: words || undefined,
+        contentLocation: { '@type': 'City', name: 'São José do Rio Preto' },
+        // autor pessoa quando há nome; senão a própria redação (organização)
+        author: post.author_name ? { '@type': 'Person', name: post.author_name } : { '@id': `${SITE}/#org` },
+        publisher: { '@id': `${SITE}/#org` },
+      },
+      org,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Acontece', item: `${SITE}/acontece/` },
+          ...(post.category_name && post.category_slug
+            ? [{ '@type': 'ListItem', position: 3, name: post.category_name, item: `${SITE}/acontece/?categoria=${post.category_slug}` }]
+            : []),
+          { '@type': 'ListItem', position: post.category_name && post.category_slug ? 4 : 3, name: post.title },
+        ],
+      },
+    ],
   };
   const head = [
     `<meta property="article:published_time" content="${esc(post.published_at)}" />`,
     `<meta property="article:modified_time" content="${esc(post.updated_at)}" />`,
     post.category_name ? `<meta property="article:section" content="${esc(post.category_name)}" />` : '',
     `<script type="application/ld+json">${safeJson(ld)}</script>`,
+    post.cover_url && httpUrl(post.cover_url) ? `<link rel="preload" as="image" href="${esc(httpUrl(post.cover_url))}" fetchpriority="high" />` : '',
   ].join('');
   html = slot(html, 'head', head);
   html = slot(html, 'title', esc(post.title));
   html = slot(html, 'subtitle', esc(post.subtitle ?? ''));
+  html = slot(html, 'body', bodyHtml);
+  const cover = post.cover_url ? httpUrl(post.cover_url) : '';
+  if (cover)
+    html = slot(
+      html,
+      'cover',
+      `<figure class="article__cover" data-article-cover><img src="${esc(cover)}" alt="${esc(post.cover_alt ?? '')}" decoding="async" fetchpriority="high" data-article-cover-img /><figcaption data-article-cover-cap${post.cover_credit ? '' : ' hidden'}>${post.cover_credit ? `Foto: ${esc(post.cover_credit)}` : ''}</figcaption></figure>`,
+    );
   html = slot(html, 'data', safeJson(post));
   return respond(html, 200, 60);
 }

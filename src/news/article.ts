@@ -156,7 +156,9 @@ export async function initArticle() {
   const slug = slugFromLocation();
   let post: Post | null = null;
   try {
-    post = JSON.parse($('#post-data')?.textContent?.trim() || 'null') as Post | null;
+    // dentro de <script> os marcadores <!--ssr:data--> são texto: tira antes de ler o JSON
+    const raw = ($('#post-data')?.textContent ?? '').replace(/<!--\/?ssr:data-->/g, '').trim();
+    post = JSON.parse(raw || 'null') as Post | null;
   } catch {
     post = null;
   }

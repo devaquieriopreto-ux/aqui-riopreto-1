@@ -13,6 +13,14 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/news-sitemap.xml",
+      "destination": "/api/news-sitemap"
+    },
+    {
+      "source": "/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
       "source": "/acontece/:slug([a-z0-9-]+)",
       "destination": "/api/materia?slug=:slug"
     },
@@ -63,6 +71,24 @@
       ]
     },
     {
+      "source": "/acontece/materia.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -79,6 +105,18 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/acontece/:slug([a-z0-9-]+)",
+      "destination": "/acontece/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
