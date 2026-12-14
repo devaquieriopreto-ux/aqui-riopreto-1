@@ -24,10 +24,13 @@ create schema if not exists private;
 create table if not exists public.editors (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   email      text not null,
-  name       text not null default 'Redação',
+  name       text not null default 'Equipe Aqui é Rio Preto',
   created_at timestamptz not null default now()
 );
 comment on table public.editors is 'Usuários do Supabase Auth autorizados a usar o /painel.';
+-- bancos criados antes da troca de nome: atualiza o padrão e o nome antigo "Redação"
+alter table public.editors alter column name set default 'Equipe Aqui é Rio Preto';
+update public.editors set name = 'Equipe Aqui é Rio Preto' where name = 'Redação';
 
 -- Função auxiliar das policies: fica no schema "private" (não exposto pela API).
 create or replace function private.is_editor()
@@ -336,7 +339,7 @@ on conflict (key) do nothing;
 --   Para outro editor: repita com o e-mail dele.
 -- -----------------------------------------------------------------------------
 insert into public.editors (user_id, email, name)
-select id, email, 'Redação'
+select id, email, 'Equipe Aqui é Rio Preto'
 from auth.users
 where email = 'dev.aquiriopreto@gmail.com'
 on conflict (user_id) do nothing;

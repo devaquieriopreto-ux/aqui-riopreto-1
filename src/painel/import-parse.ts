@@ -256,7 +256,7 @@ export function parseCsv(text: string): ImportItem[] {
 
 export const CSV_TEMPLATE =
   'titulo;subtitulo;categoria;data;status;capa_url;autor;conteudo_html\n' +
-  '"Exemplo: Represa recebe mutirão de limpeza no sábado";"Voluntários se encontram às 8h na entrada principal";Cidade;10/03/2025 14:30;rascunho;https://exemplo.com/foto.jpg;Redação;"<p>Primeiro parágrafo.</p><p>Segundo parágrafo com <strong>destaque</strong>.</p>"\n';
+  '"Exemplo: Represa recebe mutirão de limpeza no sábado";"Voluntários se encontram às 8h na entrada principal";Cidade;10/03/2025 14:30;rascunho;https://exemplo.com/foto.jpg;Aqui é Rio Preto;"<p>Primeiro parágrafo.</p><p>Segundo parágrafo com <strong>destaque</strong>.</p>"\n';
 
 /* ----------------------------------------------------------------------------
  * WordPress (Ferramentas → Exportar → arquivo WXR .xml)

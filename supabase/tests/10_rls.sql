@@ -3,7 +3,7 @@ insert into auth.users (id, email) values
  ('11111111-1111-1111-1111-111111111111','dev.aquiriopreto@gmail.com'),
  ('22222222-2222-2222-2222-222222222222','intruso@example.com');
 -- bootstrap do editor (último bloco do script)
-insert into public.editors (user_id, email, name) select id, email, 'Redação' from auth.users where email='dev.aquiriopreto@gmail.com' on conflict (user_id) do nothing;
+insert into public.editors (user_id, email, name) select id, email, 'Equipe Aqui é Rio Preto' from auth.users where email='dev.aquiriopreto@gmail.com' on conflict (user_id) do nothing;
 
 -- ===== editor =====
 set role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false);
@@ -19,7 +19,7 @@ do $$ begin
   assert (select published_at is not null from posts where slug='publicada'), 'published_at automático';
   assert (select count(*) from post_feed where urgent_now) = 1, 'urgent_now';
   assert (select count(*) from posts where search @@ websearch_to_tsquery('portuguese','represa')) = 1, 'busca no corpo';
-  assert (select editors.name from editors) = 'Redação', 'editor vê o próprio cadastro';
+  assert (select editors.name from editors) = 'Equipe Aqui é Rio Preto', 'editor vê o próprio cadastro';
 end $$;
 update site_settings set value='{"followers":380000,"posts":18100}' where key='instagram_stats';
 insert into storage.objects (bucket_id, name) values ('midia','capas/a.webp');

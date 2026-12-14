@@ -49,7 +49,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
   /* ---------------- campos ---------------- */
   const title = h('textarea', { class: 'pinput pinput--title', rows: 2, maxlength: 200, required: true, placeholder: 'Título da matéria', 'aria-label': 'Título' }) as HTMLTextAreaElement;
   const subtitle = h('textarea', { class: 'pinput', rows: 2, maxlength: 400, placeholder: 'Linha fina: o resumo que aparece embaixo do título e no compartilhamento', 'aria-label': 'Subtítulo (linha fina)' }) as HTMLTextAreaElement;
-  const author = h('input', { class: 'pinput', maxlength: 80, placeholder: 'Redação' }) as HTMLInputElement;
+  const author = h('input', { class: 'pinput', maxlength: 80, placeholder: 'Aqui é Rio Preto' }) as HTMLInputElement;
   const slug = h('input', { class: 'pinput pinput--slug', maxlength: 120, pattern: '[a-z0-9]+(-[a-z0-9]+)*', spellcheck: false, autocapitalize: 'off' }) as HTMLInputElement;
   const category = h('select', { class: 'pinput' }) as HTMLSelectElement;
   const coverAlt = h('input', { class: 'pinput', maxlength: 300, placeholder: 'Descreva a foto (acessibilidade e Google)' }) as HTMLInputElement;
@@ -511,7 +511,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
           h('p', { class: 'ppreview__tags' }, s.is_urgent ? h('span', { class: 'tag tag--urgent' }, 'Agora') : null, cat ? h('span', { class: 'ppreview__cat' }, cat.name) : null),
           h('h1', { class: 'article__title' }, s.title || 'Sem título'),
           s.subtitle ? h('p', { class: 'article__subtitle' }, s.subtitle) : null,
-          h('p', { class: 'ppreview__meta' }, `${s.author_name || 'Redação Aqui é Rio Preto'} · ${readingMinutes(s.blocks)} min de leitura`),
+          h('p', { class: 'ppreview__meta' }, `${s.author_name || 'Aqui é Rio Preto'} · ${readingMinutes(s.blocks)} min de leitura`),
         ),
         cover ? h('figure', { class: 'article__cover' }, h('img', { src: cover, alt: s.cover_alt }), s.cover_credit ? h('figcaption', {}, `Foto: ${s.cover_credit}`) : null) : null,
         body,
@@ -610,7 +610,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
         ),
         h('section', { class: 'pcard' },
           field('Categoria', category),
-          field('Autor', author, 'Vazio = Redação Aqui é Rio Preto'),
+          field('Autor', author, 'Vazio = Aqui é Rio Preto'),
           field('Endereço (slug)', slug, 'aquieriopreto.com.br/acontece/…'),
         ),
       ),

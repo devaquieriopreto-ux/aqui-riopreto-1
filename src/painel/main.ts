@@ -173,7 +173,7 @@ function notEditor(email: string) {
     h('h1', { class: 'auth__title' }, 'Sem acesso de editor'),
     h('p', {}, `A senha está certa e o usuário ${email} entrou, mas ainda não está na lista de editores, então não pode publicar.`),
     h('p', { class: 'auth__muted' }, 'Quem administra o site libera o acesso no Supabase → SQL Editor, rodando:'),
-    h('pre', { class: 'auth__code' }, `insert into public.editors (user_id, email, name)\nselect id, email, 'Redação' from auth.users\nwhere email = '${email}';`),
+    h('pre', { class: 'auth__code' }, `insert into public.editors (user_id, email, name)\nselect id, email, 'Equipe Aqui é Rio Preto' from auth.users\nwhere email = '${email}';`),
     h('button', { class: 'pbtn pbtn--ghost pbtn--block', type: 'button', onclick: () => void sb().auth.signOut() }, 'Sair'),
   );
 }
@@ -206,7 +206,7 @@ function shell() {
     nav,
     h('div', { class: 'pside__foot' },
       h('a', { class: 'pside__site', href: '/', target: '_blank', rel: 'noopener' }, icon('i-arrow-up-right'), 'Ver o site'),
-      h('p', { class: 'pside__me' }, h('strong', {}, me?.name ?? ''), h('small', {}, me?.email ?? '')),
+      h('p', { class: 'pside__me' }, h('strong', {}, me?.name && me.name !== 'Redação' ? me.name : 'Equipe Aqui é Rio Preto'), h('small', {}, me?.email ?? '')),
       h('button', { class: 'pbtn pbtn--ghost pbtn--sm', type: 'button', onclick: async () => {
         await sb().auth.signOut();
       } }, 'Sair'),

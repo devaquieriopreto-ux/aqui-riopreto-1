@@ -64,7 +64,7 @@ const SECTIONS: Section[] = [
       ul(
         ['Escolha a ', b('Categoria'), ' na coluna da direita. Para criar uma nova, escolha “+ Nova categoria…”.'],
         ['No menu ', b('Categorias'), ' dá para renomear, excluir e mudar a ordem (é a ordem dos filtros no site).'],
-        [b('Autor'), ': vazio aparece como “Redação Aqui é Rio Preto”.'],
+        [b('Autor'), ': vazio aparece como “Aqui é Rio Preto”.'],
         [b('Endereço'), ': é criado a partir do título (ex.: ', code('/acontece/feira-na-represa/'), '). Evite mudar depois de publicado, porque links já compartilhados param de funcionar.'],
       ),
     ],

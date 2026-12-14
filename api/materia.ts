@@ -141,7 +141,7 @@ export async function GET(request: Request): Promise<Response> {
     dateModified: post.updated_at,
     mainEntityOfPage: pageUrl,
     articleSection: post.category_name ?? undefined,
-    author: { '@type': 'Organization', name: post.author_name || 'Redação Aqui é Rio Preto', url: SITE },
+    author: { '@type': 'Organization', name: post.author_name || 'Aqui é Rio Preto', url: SITE },
     publisher: { '@type': 'NewsMediaOrganization', name: 'Aqui é Rio Preto', logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.png` } },
   };
   const head = [

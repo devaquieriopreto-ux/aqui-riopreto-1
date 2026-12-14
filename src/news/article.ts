@@ -114,7 +114,7 @@ function render(post: Post) {
     meta.replaceChildren();
     const by = document.createElement('span');
     by.className = 'article__by';
-    by.textContent = post.author_name || 'Redação Aqui é Rio Preto';
+    by.textContent = post.author_name || 'Aqui é Rio Preto';
     const time = document.createElement('time');
     time.dateTime = post.published_at;
     time.textContent = fullDate(post.published_at);
