@@ -26,6 +26,7 @@ import { markCurrentNav, preparePageHero, pageHeroScroll, initPager } from './mo
 import { initAlert } from './news/alert';
 import { initNews } from './news/feed';
 import { initArticle } from './news/article';
+import { initRedacao } from './news/redacao';
 
 const animate = !reduceMotion;
 
@@ -61,6 +62,7 @@ async function boot() {
   void initStats();
   initNews();
   void initArticle();
+  initRedacao();
 
   const hero = prepareHero(animate);
   const pageHero = preparePageHero(animate);
