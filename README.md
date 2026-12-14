@@ -170,6 +170,21 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
 - **Ajustes**: número de seguidores manual (usado enquanto o automático não estiver ligado), trocar senha, sair.
 - **Como publicar** (`#/ajuda`): passo a passo dentro do painel (entrar, criar, capa, categoria, publicar/agendar/rascunho, onde aparece, urgente, editar, adicionar editor; o tópico de importar só aparece com o Importar ligado).
 
+### "Esqueci minha senha" (configurar uma vez no Supabase)
+
+O painel já tem o botão **Esqueci minha senha**: ele manda um link por e-mail que abre `/painel/` na tela "Criar nova senha". Falta só configurar o Supabase:
+
+1. **Authentication → URL Configuration**
+   - *Site URL*: `https://aquieriopreto.cmkcogit.com.br`
+   - *Redirect URLs*: adicione `https://aquieriopreto.cmkcogit.com.br/painel/` (sem isso o link cai na página inicial em vez do painel).
+2. **Authentication → Emails → Templates → Reset Password**
+   - *Subject*: `Crie uma nova senha · Painel de notícias Aqui é Rio Preto`
+   - *Message body*: cole todo o conteúdo de [`supabase/emails/redefinir-senha.html`](supabase/emails/redefinir-senha.html) e salve. O modelo usa `{{ .ConfirmationURL }}` e `{{ .Email }}`; não troque essas partes.
+3. **Authentication → Emails → SMTP Settings** (recomendado): o envio padrão do Supabase é só para testes, com limite baixo por hora e entrega só para e-mails da equipe do projeto. Ligue *Enable custom SMTP* com um provedor (Gmail com senha de app, Resend, Brevo…), *Sender name* `Aqui é Rio Preto`. Depois ajuste em **Authentication → Rate Limits** o limite de e-mails por hora.
+4. **Testar**: abra `/painel/` → **Esqueci minha senha** → digite o e-mail → abra o e-mail → **Criar nova senha** → digite a senha nova duas vezes → entra no painel.
+
+O link vale por 1 hora (Authentication → Providers → Email → *Email OTP Expiration*) e deve ser aberto no mesmo navegador em que foi pedido.
+
 ### Adicionar outro editor
 
 1. Supabase → **Authentication → Users → Add user → Create new user**: e-mail + senha provisória, marque **Auto Confirm User**.
