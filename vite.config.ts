@@ -37,7 +37,10 @@ const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;
  *   {{year}}                               → ano corrente
  *   {{credit:open}} / {{credit:close}}     → <a> ou <span> conforme site.credit.url
  */
-function htmlPartials(supabaseUrl = ''): Plugin {
+/** Diretivas extras para páginas indexáveis: imagem grande no Google/Discover e trecho sem limite. */
+const ROBOTS_EXTRA = 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+function htmlPartials(supabaseUrl = '', seo: { google?: string; bing?: string } = {}): Plugin {
   const include = (html: string, params: Record<string, string> = {}, depth = 0): string => {
     if (depth > 8) throw new Error('[partials] profundidade máxima de include atingida');
     const withParams = html.replace(/\{\{\s*\$([\w-]+)\s*\}\}/g, (_, key: string) => escapeAttr(params[key] ?? ''));
@@ -55,6 +58,33 @@ function htmlPartials(supabaseUrl = ''): Plugin {
       if (expr === 'year') return String(new Date().getFullYear());
       if (expr.startsWith('wa:')) return escapeAttr(waLink(expr.slice(3).trim()));
       if (expr === 'wa') return waLink();
+      // {{seo:robots:index, follow}} → acrescenta as diretivas extras (só quando indexável)
+      if (expr.startsWith('seo:robots:')) {
+        const v = expr.slice(11).trim();
+        return escapeAttr(/noindex/.test(v) ? v : `${v}, ${ROBOTS_EXTRA}`);
+      }
+      // {{seo:crumb:/sobre/|Sobre — Aqui é Rio Preto|website}} → JSON-LD de trilha (Início › Página).
+      // Home, 404 e matéria (a matéria ganha a trilha completa no servidor) ficam de fora.
+      if (expr.startsWith('seo:crumb:')) {
+        const [path = '', title = '', type = ''] = expr.slice(10).split('|');
+        if (path === '/' || type === 'article' || !/^\/[\w-]+\/$/.test(path)) return '';
+        const name = title.split(/\s+—\s+|:\s/)[0]!.trim();
+        const ld = {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Início', item: `${siteUrl}/` },
+            { '@type': 'ListItem', position: 2, name, item: `${siteUrl}${path}` },
+          ],
+        };
+        return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+      }
+      // Verificação do Google Search Console / Bing (variáveis de ambiente, opcionais)
+      if (expr === 'seo:verification')
+        return [
+          seo.google ? `<meta name="google-site-verification" content="${escapeAttr(seo.google)}" />` : '',
+          seo.bing ? `<meta name="msvalidate.01" content="${escapeAttr(seo.bing)}" />` : '',
+        ].join('');
       if (expr === 'supabase:preconnect')
         return supabaseUrl ? `<link rel="preconnect" href="${escapeAttr(supabaseUrl)}" crossorigin />` : '';
       // Crédito do rodapé: vira link só quando houver URL configurada.
@@ -115,6 +145,8 @@ function vercelEmulation(): Plugin {
       const bare = (req.url ?? '').split('?')[0];
       if (bare === '/sitemap.xml') req.url = '/api/sitemap';
       if (bare === '/robots.txt') req.url = '/api/robots';
+      if (bare === '/news-sitemap.xml') req.url = '/api/news-sitemap';
+      if (bare === '/feed.xml') req.url = '/api/feed';
       const url = req.url ?? '/';
       try {
         if (url.startsWith('/api/')) {
@@ -191,7 +223,13 @@ export default defineConfig(({ mode }) => {
     throw new Error('[supabase] a chave pública configurada é a chave SECRETA. Use a publishable/anon.');
 
   return {
-    plugins: [htmlPartials(supabaseUrl.replace(/\/+$/, '')), vercelEmulation()],
+    plugins: [
+      htmlPartials(supabaseUrl.replace(/\/+$/, ''), {
+        google: (env.GOOGLE_SITE_VERIFICATION ?? '').trim(),
+        bing: (env.BING_SITE_VERIFICATION ?? '').trim(),
+      }),
+      vercelEmulation(),
+    ],
     define: {
       __SUPABASE_URL__: JSON.stringify(supabaseUrl.replace(/\/+$/, '')),
       __SUPABASE_KEY__: JSON.stringify(supabaseKey),

@@ -12,15 +12,15 @@ const SITE = (
   'https://www.aquieriopreto.com.br'
 ).replace(/\/+$/, '');
 const auth = (key: string): Record<string, string> => (key.startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key });
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function GET(): Promise<Response> {
   const base = env('VITE_SUPABASE_URL', 'SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL').replace(/\/+$/, '');
   const key = env('VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY');
-  let posts: { slug: string; updated_at: string }[] = [];
+  let posts: { slug: string; title: string; updated_at: string; cover_url: string | null }[] = [];
   if (base && key) {
     try {
-      const res = await fetch(`${base}/rest/v1/post_feed?select=slug,updated_at&order=published_at.desc&limit=5000`, {
+      const res = await fetch(`${base}/rest/v1/post_feed?select=slug,title,updated_at,cover_url&order=published_at.desc&limit=5000`, {
         headers: auth(key),
         signal: AbortSignal.timeout(5000),
       });
@@ -31,9 +31,12 @@ export async function GET(): Promise<Response> {
   }
   const urls = [
     ...PAGES.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>${p === '/' || p === '/acontece/' ? 'hourly' : 'monthly'}</changefreq></url>`),
-    ...posts.map((p) => `<url><loc>${SITE}/acontece/${esc(p.slug)}/</loc><lastmod>${esc(p.updated_at)}</lastmod></url>`),
+    ...posts.map((p) => {
+      const img = p.cover_url && /^https?:\/\//.test(p.cover_url) ? `<image:image><image:loc>${esc(p.cover_url)}</image:loc></image:image>` : '';
+      return `<url><loc>${SITE}/acontece/${esc(p.slug)}/</loc><lastmod>${esc(p.updated_at)}</lastmod>${img}</url>`;
+    }),
   ];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
   return new Response(xml, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600' },
   });

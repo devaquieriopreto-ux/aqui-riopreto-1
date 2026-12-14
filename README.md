@@ -29,6 +29,8 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 | `/sobre/`, `/conteudo/`, `/anuncie/`, `/como-funciona/`, `/sugestoes/` | Páginas institucionais com paginação entre elas (01/06 … 06/06) |
 | `/painel/` | Painel de notícias (fora do Google: `noindex`) |
 | `/sitemap.xml` | Gerado na hora com as matérias publicadas |
+| `/news-sitemap.xml` | Sitemap do Google Notícias (matérias das últimas 48 h) |
+| `/feed.xml` | RSS das últimas 50 matérias |
 
 **Onde o Acontece aparece:**
 - No cabeçalho: "Início" é o primeiro link e "Acontece" fica em vermelho, com o selo "Agora". No celular e no tablet, um botão vermelho "Acontece" fica ao lado do WhatsApp, e o menu também destaca o Acontece.
@@ -148,6 +150,8 @@ O traço vertical do **E** ganha um corte em V lateral. Não existe fonte gratui
 | `CRON_SECRET` | para seguidores automáticos | Qualquer texto longo e aleatório. Protege a renovação semanal do token |
 | `OPEN_METEO_API_KEY` | não | Só se contratarem o plano comercial do Open-Meteo |
 | `SITE_URL` | não | Endereço público do site (ex.: `https://www.aquieriopreto.com.br`). Sem ela, o site usa o domínio de produção que a própria Vercel informa (`VERCEL_PROJECT_PRODUCTION_URL`, com "Automatically expose System Environment Variables" ligado) |
+| `GOOGLE_SITE_VERIFICATION` | não | Código da verificação por **tag HTML** do Google Search Console (só o valor de `content="…"`). Não precisa se verificar por DNS |
+| `BING_SITE_VERIFICATION` | não | Mesmo, para o Bing Webmaster Tools (`msvalidate.01`) |
 
 Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **Depois de criar ou mudar variáveis, faça um novo deploy**: a URL e a chave pública entram no site na hora do build. O build recusa de propósito uma chave secreta no lugar da pública.
 
@@ -196,6 +200,35 @@ O link vale por 1 hora (Authentication → Providers → Email → *Email OTP Ex
 3. Mande à pessoa o endereço `/painel/`, o e-mail e a senha provisória (ela troca em **Ajustes**).
 
 Para tirar o acesso: `delete from public.editors where email = 'pessoa@exemplo.com';`. Sem a linha em `editors` a pessoa até entra, mas o painel mostra "Sem acesso de editor" e o banco (RLS) recusa qualquer gravação.
+
+## SEO e Google Search Console
+
+**O que já está no site**
+
+- **Cada página**: `<title>` e descrição próprios, `canonical`, Open Graph e cartão do X/Twitter (imagem 1200×630), `robots` com `max-image-preview:large` (imagem grande no Google e no Discover), idioma `pt-BR`, região (`geo.*`) e link do RSS.
+- **Dados estruturados (JSON-LD)**: na home, `NewsMediaOrganization` e `WebSite`. Nas páginas internas, `BreadcrumbList` (Início › Página). Em cada matéria, `NewsArticle` com autor, data de publicação e edição, imagem, seção, contagem de palavras, `BreadcrumbList` (Início › Acontece › Categoria › Matéria) e a organização como publisher.
+- **Matéria pronta no HTML**: `/acontece/<endereço>/` sai do servidor (`api/materia.ts`) com título, linha fina, capa e **texto completo** já no HTML, além das metatags e do JSON-LD. O Google, o WhatsApp e o Facebook leem tudo sem depender de JavaScript. O texto do editor passa por uma lista fechada de tags, sem atributos nem scripts.
+- **Endereços**: `/acontece/<endereço>` redireciona (308) para a versão com barra final, que é a canônica. `/index.html` vai para `/`. Matéria inexistente responde **404** com `noindex`. O template cru (`/acontece/materia.html`), o `/painel/` e o `/api/` ficam fora do Google (`robots.txt` + `X-Robots-Tag`).
+- **Mapas e feeds** (gerados na hora a partir do Supabase):
+  - `/sitemap.xml`: páginas fixas + todas as matérias publicadas, com data de edição e capa (sitemap de imagens). Cache de 10 min.
+  - `/news-sitemap.xml`: formato **Google Notícias**, só as matérias das últimas 48 h. Cache de 5 min.
+  - `/feed.xml`: RSS com as últimas 50 matérias.
+  - `/robots.txt` aponta os dois sitemaps.
+
+**Antes de configurar**: com o domínio definitivo ligado na Vercel, cadastre `SITE_URL` com ele (ex.: `https://www.aquieriopreto.com.br`) e faça um novo deploy. Os endereços canônicos, os sitemaps e o JSON-LD usam esse valor; sem ele, valem o domínio de produção da Vercel e, por último, o de `src/config.ts`.
+
+**Google Search Console (passo a passo)**
+
+1. Acesse search.google.com/search-console → **Adicionar propriedade**.
+2. Escolha uma das opções:
+   - **Domínio** (recomendado, vale para `www` e sem `www`): o Google mostra um registro **TXT**; cadastre no DNS do domínio e clique em Verificar.
+   - **Prefixo do URL** (`https://SEU-DOMINIO/`): escolha **Tag HTML**, copie só o valor de `content="…"`, cadastre na Vercel como `GOOGLE_SITE_VERIFICATION`, faça um novo deploy e clique em Verificar.
+3. Em **Sitemaps**, envie `sitemap.xml` e `news-sitemap.xml`.
+4. Em **Inspeção de URL**, teste a home e uma matéria e clique em **Solicitar indexação**.
+5. Para conferir os dados estruturados: search.google.com/test/rich-results com o endereço de uma matéria.
+6. **Google Notícias** (opcional): em publishercenter.google.com, cadastre a publicação com o mesmo domínio e o feed `/feed.xml`.
+
+O Bing aceita importar a propriedade direto do Search Console (bing.com/webmasters → Importar), ou use `BING_SITE_VERIFICATION`.
 
 ## Clima e seguidores
 

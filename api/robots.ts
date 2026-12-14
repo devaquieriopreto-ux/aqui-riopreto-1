@@ -10,7 +10,18 @@ const SITE = (
 ).replace(/\/+$/, '');
 
 export function GET(): Response {
-  const body = ['User-agent: *', 'Allow: /', 'Disallow: /painel/', 'Disallow: /api/', '', `Sitemap: ${SITE}/sitemap.xml`, ''].join('\n');
+  const body = [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /painel/',
+    'Disallow: /api/',
+    // template cru da matéria (a versão certa é /acontece/<endereco>/)
+    'Disallow: /acontece/materia.html',
+    '',
+    `Sitemap: ${SITE}/sitemap.xml`,
+    `Sitemap: ${SITE}/news-sitemap.xml`,
+    '',
+  ].join('\n');
   return new Response(body, {
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, s-maxage=3600' },
   });

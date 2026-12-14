@@ -40,13 +40,13 @@
           </header>
 
           <div class="article__sheet">
-            <figure class="article__cover" data-article-cover hidden>
+            <!--ssr:cover--><figure class="article__cover" data-article-cover hidden>
               <img alt="" data-article-cover-img />
               <figcaption data-article-cover-cap></figcaption>
-            </figure>
-            <div class="article__body prose" data-article-body>
+            </figure><!--/ssr:cover-->
+            <div class="article__body prose" data-article-body><!--ssr:body-->
               <div class="ncard--skeleton article__skeleton"><span></span><span></span><span></span><span></span></div>
-            </div>
+            <!--/ssr:body--></div>
             <div class="article__state" data-article-state hidden></div>
             <footer class="article__foot" data-article-foot hidden>
               <a class="btn btn--line-dark" href="/acontece/"><svg class="icon btn__back" aria-hidden="true"><use href="#i-arrow" /></svg><span>Todas as notícias</span></a>
