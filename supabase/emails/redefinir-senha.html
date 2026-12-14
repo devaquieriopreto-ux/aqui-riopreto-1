@@ -9,7 +9,10 @@
   <!--
     Modelo do e-mail "Reset Password" do Supabase (Authentication → Email Templates → Reset Password).
     Assunto sugerido: Crie uma nova senha · Painel de notícias Aqui é Rio Preto
-    Variáveis do Supabase usadas: {{ .ConfirmationURL }} (link de redefinição) e {{ .Email }}.
+    Variáveis do Supabase usadas: {{ .SiteURL }}, {{ .TokenHash }} e {{ .Email }}.
+    O link abre /painel/ com o token_hash e o painel confirma ali mesmo: funciona em qualquer
+    navegador ou aparelho (pediu no computador, abriu no celular). O Site URL do Supabase
+    precisa ser https://aquieriopreto.cmkcogit.com.br, sem barra no final.
   -->
   <body style="margin:0; padding:0; background-color:#f2eadd;">
     <!-- texto que aparece na prévia da caixa de entrada -->
@@ -54,7 +57,7 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
                   <tr>
                     <td align="center" bgcolor="#1f60d6" style="border-radius:999px;">
-                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:15px 30px; font-family:Arial, Helvetica, sans-serif; font-size:16px; font-weight:bold; line-height:1; color:#ffffff; text-decoration:none; border-radius:999px;">Criar nova senha</a>
+                      <a href="{{ .SiteURL }}/painel/?token_hash={{ .TokenHash }}&amp;type=recovery" target="_blank" style="display:inline-block; padding:15px 30px; font-family:Arial, Helvetica, sans-serif; font-size:16px; font-weight:bold; line-height:1; color:#ffffff; text-decoration:none; border-radius:999px;">Criar nova senha</a>
                     </td>
                   </tr>
                 </table>
@@ -63,14 +66,14 @@
                   <tr>
                     <td style="background-color:#fbf6ee; border-left:3px solid #1f60d6; border-radius:0 8px 8px 0; padding:12px 14px; font-size:14px; line-height:1.5; color:#3c3832;">
                       <strong style="color:#0b0d12;">O link vale por 1 hora e funciona uma vez só.</strong><br />
-                      Abra no mesmo navegador em que você pediu a nova senha. Se der erro, volte ao painel e peça outro link.
+                      Pode abrir no celular ou no computador. Se der erro, volte ao painel e peça outro link.
                     </td>
                   </tr>
                 </table>
 
                 <p style="margin:0 0 6px; font-size:13px; line-height:1.5; color:#5b5750;">O botão não funcionou? Copie e cole este endereço no navegador:</p>
                 <p style="margin:0 0 24px; font-size:13px; line-height:1.5; word-break:break-all;">
-                  <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#1f60d6; text-decoration:underline;">{{ .ConfirmationURL }}</a>
+                  <a href="{{ .SiteURL }}/painel/?token_hash={{ .TokenHash }}&amp;type=recovery" target="_blank" style="color:#1f60d6; text-decoration:underline;">{{ .SiteURL }}/painel/?token_hash={{ .TokenHash }}&amp;type=recovery</a>
                 </p>
 
                 <hr style="border:0; border-top:1px solid #eee5d6; margin:0 0 20px;" />

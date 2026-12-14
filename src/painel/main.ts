@@ -284,6 +284,28 @@ async function enter() {
   await route();
 }
 
+/**
+ * Links que chegam por e-mail (Esqueci minha senha):
+ * - novo formato: /painel/?token_hash=…&type=recovery → confirmado aqui com verifyOtp,
+ *   funciona em qualquer navegador/aparelho (pediu no computador, abriu no celular);
+ * - formato antigo (?code=…) só funciona no navegador que pediu;
+ * - link vencido/usado volta com error_code na URL.
+ */
+const LINK_EXPIRED = 'Este link expirou ou já foi usado. Peça outro em “Esqueci minha senha”.';
+function readAuthLink() {
+  const q = new URLSearchParams(location.search);
+  const hashParams = /(^#|&)(error|error_code|error_description)=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null;
+  return {
+    tokenHash: q.get('token_hash'),
+    type: q.get('type'),
+    code: q.get('code'),
+    error: q.get('error_code') || q.get('error') || hashParams?.get('error_code') || hashParams?.get('error') || null,
+  };
+}
+function cleanAuthLink() {
+  history.replaceState(null, '', location.pathname + (location.hash.startsWith('#/') ? location.hash : ''));
+}
+
 async function boot() {
   if (!supabaseReady) return notConfigured();
   let recovering = false;
@@ -302,10 +324,31 @@ async function boot() {
       window.setTimeout(() => void enter(), 0);
     }
   });
+  const link = readAuthLink();
+  if (link.tokenHash && link.type === 'recovery') {
+    cleanAuthLink();
+    recovering = true;
+    loginView('Abrindo o link…');
+    const { error } = await sb().auth.verifyOtp({ token_hash: link.tokenHash, type: 'recovery' });
+    // deu certo: o evento PASSWORD_RECOVERY já abriu "Criar nova senha"
+    if (error) {
+      recovering = false;
+      loginView(LINK_EXPIRED);
+    }
+    return;
+  }
+  if (link.error) {
+    cleanAuthLink();
+    const { data } = await sb().auth.getSession();
+    if (data.session) await enter();
+    else loginView(LINK_EXPIRED);
+    return;
+  }
   const { data } = await sb().auth.getSession();
+  if (link.code) cleanAuthLink();
   if (!recovering) {
     if (data.session) await enter();
-    else loginView();
+    else loginView(link.code ? 'Este link de senha só abre no navegador em que foi pedido. Peça outro em “Esqueci minha senha” (o novo funciona em qualquer aparelho).' : undefined);
   }
 }
 
