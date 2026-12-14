@@ -1,5 +1,6 @@
 import { sb, errMsg, type PostRow } from '../sb';
-import { h, icon, toast, confirmDialog, fmtDate, debounce } from '../ui';
+import { h, icon, toast, confirmDialog, fmtDate, debounce, busy } from '../ui';
+import { FEATURES } from '../features';
 
 type Row = Pick<PostRow, 'id' | 'slug' | 'title' | 'status' | 'published_at' | 'updated_at' | 'is_urgent' | 'urgent_until' | 'is_featured' | 'cover_url' | 'source'> & {
   categories: { name: string } | null;
@@ -111,19 +112,27 @@ export async function listView(el: HTMLElement) {
     const live = sit === 'publicada';
     const urgent = urgentNow(r);
     const thumb = r.cover_url
-      ? h('img', { class: 'prow__thumb', src: r.cover_url, alt: '', loading: 'lazy' })
+      ? h('img', {
+          class: 'prow__thumb',
+          src: r.cover_url,
+          alt: '',
+          loading: 'lazy',
+          // capa quebrada (link externo que saiu do ar): mostra a capivara no lugar
+          onerror: (e: Event) => (e.currentTarget as HTMLElement).replaceWith(h('span', { class: 'prow__thumb prow__thumb--empty', 'aria-hidden': 'true' })),
+        })
       : h('span', { class: 'prow__thumb prow__thumb--empty', 'aria-hidden': 'true' });
     const toggleUrgent = h('button', {
       type: 'button',
       class: `pbtn pbtn--sm ${urgent ? 'pbtn--danger' : 'pbtn--ghost'}`,
       'aria-pressed': String(urgent),
       title: urgent ? 'Tirar da faixa "Agora"' : 'Colocar na faixa vermelha "Agora"',
-      onclick: async () => {
-        const { error } = await sb().from('posts').update({ is_urgent: !urgent, urgent_until: null }).eq('id', r.id);
-        if (error) return toast(errMsg(error), 'error');
-        toast(urgent ? 'Saiu da faixa "Agora".' : 'Na faixa "Agora" do site.');
-        void load();
-      },
+      onclick: (e: Event) =>
+        void busy(e.currentTarget as HTMLButtonElement, async () => {
+          const { error } = await sb().from('posts').update({ is_urgent: !urgent, urgent_until: null }).eq('id', r.id);
+          if (error) return toast(errMsg(error), 'error');
+          toast(urgent ? 'Saiu da faixa "Agora".' : 'Na faixa "Agora" do site.');
+          await load();
+        }),
     }, h('span', { class: 'pdot' }), urgent ? 'Urgente' : 'Urgente?');
 
     return h('article', { class: 'prow', role: 'listitem' },
@@ -146,13 +155,16 @@ export async function listView(el: HTMLElement) {
           type: 'button',
           class: 'pbtn pbtn--ghost pbtn--sm pbtn--icon-danger',
           'aria-label': `Excluir “${r.title}”`,
-          onclick: async () => {
+          onclick: async (e: Event) => {
+            const btn = e.currentTarget as HTMLButtonElement;
             const ok = await confirmDialog({ title: 'Excluir matéria?', text: `“${r.title}” some do site e do painel. Não dá para desfazer.`, ok: 'Excluir', danger: true });
             if (!ok) return;
-            const { error } = await sb().from('posts').delete().eq('id', r.id);
-            if (error) return toast(errMsg(error), 'error');
-            toast('Matéria excluída.');
-            void load();
+            await busy(btn, async () => {
+              const { error } = await sb().from('posts').delete().eq('id', r.id);
+              if (error) return toast(errMsg(error), 'error');
+              toast('Matéria excluída.');
+              await load();
+            });
           },
         }, icon('i-close')),
       ),
@@ -178,7 +190,7 @@ function firstTime() {
     h('div', { class: 'pfirst__actions' },
       h('a', { class: 'pbtn pbtn--primary pbtn--lg', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
       h('a', { class: 'pbtn pbtn--ghost', href: '#/ajuda' }, icon('i-help'), 'Como publicar (passo a passo)'),
-      h('a', { class: 'pbtn pbtn--ghost', href: '#/importar' }, icon('i-arrow-down'), 'Trazer matérias de outro site'),
+      FEATURES.importar ? h('a', { class: 'pbtn pbtn--ghost', href: '#/importar' }, icon('i-arrow-down'), 'Trazer matérias de outro site') : null,
     ),
   );
 }

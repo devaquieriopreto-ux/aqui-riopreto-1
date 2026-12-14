@@ -365,7 +365,10 @@ export async function editorView(el: HTMLElement, id: string | null) {
   };
 
   /* ---------------- salvar ---------------- */
+  let saving = false;
   async function save() {
+    // Ctrl+S repetido ou clique duplo: um salvamento por vez
+    if (saving) return;
     const s = snapshot();
     if (!s.title.trim()) {
       toast('Escreva um título.', 'error');
@@ -405,7 +408,10 @@ export async function editorView(el: HTMLElement, id: string | null) {
       is_featured: s.is_featured,
       reading_minutes: readingMinutes(s.blocks),
     };
+    saving = true;
     saveBtn.disabled = true;
+    saveBtn.setAttribute('aria-busy', 'true');
+    saveBtn.lastChild!.textContent = 'Salvando…';
     try {
       for (let attempt = 0; attempt < 6; attempt++) {
         const row = { ...payload, slug: finalSlug };
@@ -446,7 +452,10 @@ export async function editorView(el: HTMLElement, id: string | null) {
     } catch (err) {
       toast(errMsg(err), 'error');
     } finally {
+      saving = false;
       saveBtn.disabled = false;
+      saveBtn.removeAttribute('aria-busy');
+      syncMode();
     }
   }
 
@@ -487,10 +496,12 @@ export async function editorView(el: HTMLElement, id: string | null) {
   }
 
   async function remove() {
-    if (!currentId) return;
+    if (!currentId || deleteBtn.disabled) return;
     const ok = await confirmDialog({ title: 'Excluir matéria?', text: 'Ela some do site e do painel. Não dá para desfazer.', ok: 'Excluir', danger: true });
     if (!ok) return;
+    deleteBtn.disabled = true;
     const { error } = await sb().from('posts').delete().eq('id', currentId);
+    deleteBtn.disabled = false;
     if (error) return toast(errMsg(error), 'error');
     localStorage.removeItem(draftKey(currentId));
     dirty.on = false;
@@ -597,10 +608,10 @@ export async function editorView(el: HTMLElement, id: string | null) {
         h('section', { class: 'pcard' }, h('div', { class: 'pcard__row' }, h('h2', { class: 'pcard__title' }, 'Conteúdo'), meta), blocksBox, addBar),
       ),
       h('aside', { class: 'peditor__side' },
-        h('section', { class: 'pcard pcard--sticky' },
+        h('section', { class: 'pcard pcard--status' },
           modes,
           scheduleField,
-          h('div', { class: 'pactions' }, saveBtn, previewBtn),
+          h('div', { class: 'pactions pactions--save' }, saveBtn, previewBtn),
           h('div', { class: 'pactions pactions--minor' }, viewLink, deleteBtn),
         ),
         h('section', { class: 'pcard' },

@@ -160,15 +160,15 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
 **Atalhos (deep links)**: `/painel/#/nova` (nova publicação), `/painel/#/editar/<id>`, `/painel/#/materia/<endereço>` (abre a matéria pelo slug; é o que a barra usa) e `/painel/#/ajuda` (passo a passo). Sem login, a tela de entrar avisa e abre o destino depois.
 
 - **Publicações**: lista com filtros (rascunhos, agendadas, publicadas, urgentes), busca, botão rápido de "Urgente", ver no site, editar, excluir. Na primeira vez (nada publicado), mostra "Escreva sua primeira publicação" com 4 passos.
-- **Nova publicação** (botão azul em destaque no menu): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora") e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
+- **Nova publicação** (botão azul em destaque no menu; no computador a coluna da direita acompanha a rolagem, no celular e tablet Salvar e Prévia ficam numa barra fixa embaixo): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora") e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
 - **Categorias**: criar, renomear, reordenar (é a ordem dos filtros no site), excluir.
-- **Importar**: traz matérias de uma base existente, sempre com revisão antes de gravar:
+- **Importar** (desligado nesta primeira fase; para ligar, troque `importar: false` para `true` em `src/painel/features.ts`): traz matérias de uma base existente, sempre com revisão antes de gravar:
   - **WordPress**: Ferramentas → Exportar → Posts (arquivo `.xml`). Traz título, texto (parágrafos, imagens com legenda, vídeos do YouTube), resumo, data, categoria, autor e imagem destacada. Ignora páginas, anexos e lixeira.
   - **Planilha CSV** (`;` ou `,`), com modelo para baixar no próprio painel: `titulo;subtitulo;categoria;data;status;capa_url;autor;conteudo_html`.
   - **JSON**: lista de objetos com `title`, `subtitle`, `category`, `published_at`, `cover_url` e `html`.
   - Opções: importar tudo como rascunho (recomendado), criar categorias que faltam e copiar as capas para o Supabase. Reenviar o mesmo arquivo do WordPress não duplica nada.
 - **Ajustes**: número de seguidores manual (usado enquanto o automático não estiver ligado), trocar senha, sair.
-- **Como publicar** (`#/ajuda`): passo a passo dentro do painel (entrar, criar, capa, categoria, publicar/agendar/rascunho, onde aparece, urgente, editar, importar, adicionar editor).
+- **Como publicar** (`#/ajuda`): passo a passo dentro do painel (entrar, criar, capa, categoria, publicar/agendar/rascunho, onde aparece, urgente, editar, adicionar editor; o tópico de importar só aparece com o Importar ligado).
 
 ### Adicionar outro editor
 

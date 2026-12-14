@@ -76,6 +76,17 @@ code,
 .pbtn:active:not(:disabled) {
   transform: scale(0.97);
 }
+.pbtn[aria-busy='true'] {
+  cursor: progress;
+}
+.pbtn[aria-busy='true']:disabled {
+  opacity: 0.8;
+}
+.plist[aria-busy='true'] {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
 .pbtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -220,6 +231,9 @@ select.pinput {
 .pinline {
   grid-template-columns: 1fr auto;
   align-items: end;
+}
+.pinline > .pbtn {
+  min-height: 2.75rem;
 }
 
 /* chave liga/desliga */
@@ -680,6 +694,30 @@ select.pinput {
 }
 .prow--cat {
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'order name actions'
+    '.     meta .';
+  row-gap: 0.3rem;
+}
+.prow--cat .prow__order {
+  grid-area: order;
+}
+.prow--cat .prow__name {
+  grid-area: name;
+  min-width: 0;
+}
+.prow--cat .prow__name .pinput {
+  width: 100%;
+}
+.prow--cat .prow__meta {
+  grid-area: meta;
+  margin: 0;
+}
+.prow--cat .prow__actions {
+  grid-area: actions;
+}
+.pcard--add + .plist {
+  margin-top: 1rem;
 }
 .prow__order {
   display: flex;
@@ -743,10 +781,17 @@ select.pinput {
 .peditor__main .pcard + .pcard {
   margin-top: 1rem;
 }
-.pcard--sticky {
+.peditor__side {
+  /* a coluna inteira acompanha a rolagem (nada passa por baixo de nada);
+     se não couber na tela, ela rola sozinha */
   position: sticky;
   top: 1rem;
-  z-index: 2;
+  max-height: calc(100dvh - 2rem);
+  margin: -3px;
+  padding: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .pdetails {
   margin-top: 1rem;
@@ -1523,10 +1568,12 @@ select.pinput {
   .peditor {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pcard--sticky {
-    position: static;
-  }
   .peditor__side {
+    position: static;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
     gap: 1rem;
@@ -1534,6 +1581,30 @@ select.pinput {
   }
   .peditor__side .pcard + .pcard {
     margin-top: 0;
+  }
+  /* telas menores: Salvar e Prévia numa barra fixa embaixo, sempre à mão */
+  .pactions--save {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: var(--p-side);
+    z-index: 40;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 0.6rem clamp(1rem, 3vw, 2.25rem) calc(0.6rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--p-line);
+    background: rgb(255 255 255 / 0.97);
+    box-shadow: 0 -8px 24px -18px rgb(0 0 0 / 0.35);
+  }
+  .pactions--save .pbtn--primary {
+    flex: 1 1 auto;
+    max-width: 22rem;
+  }
+  .pmain:has(.pactions--save) {
+    padding-bottom: 6rem;
+  }
+  body:has(.pactions--save) .toasts {
+    bottom: 5rem;
   }
 }
 
@@ -1547,7 +1618,8 @@ select.pinput {
     inset: auto 0 0;
     z-index: 50;
     flex-direction: row;
-    height: auto;
+    align-items: center;
+    height: calc(4rem + env(safe-area-inset-bottom));
     padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--p-line);
     border-right: 0;
@@ -1558,7 +1630,9 @@ select.pinput {
     display: none;
   }
   .pnav {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     flex: 1;
     gap: 0.1rem;
   }
@@ -1603,6 +1677,18 @@ select.pinput {
   .toasts {
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
+  /* a barra de salvar fica logo acima do menu de baixo */
+  .pactions--save {
+    left: 0;
+    bottom: calc(4rem + env(safe-area-inset-bottom));
+    padding-bottom: 0.6rem;
+  }
+  .pmain:has(.pactions--save) {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+  body:has(.pactions--save) .toasts {
+    bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 640px) {
@@ -1618,6 +1704,25 @@ select.pinput {
   .prow__actions {
     grid-column: 1 / -1;
     flex-wrap: wrap;
+  }
+  .prow--cat {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name name name'
+      'meta order actions';
+    row-gap: 0.5rem;
+  }
+  .prow--cat .prow__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .prow--cat .prow__meta span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .prow--cat .prow__actions {
     grid-column: auto;

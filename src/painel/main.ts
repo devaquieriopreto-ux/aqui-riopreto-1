@@ -4,7 +4,7 @@ import { h, icon, toast, dirty } from './ui';
 import { listView } from './views/list';
 import { editorView } from './views/editor';
 import { categoriesView } from './views/categories';
-import { importView } from './views/importer';
+import { FEATURES } from './features';
 import { settingsView } from './views/settings';
 import { helpView } from './views/help';
 
@@ -183,7 +183,7 @@ const NAV = [
   { href: '#/materias', label: 'Publicações', short: 'Lista', icon: 'i-layers' },
   { href: '#/nova', label: 'Nova publicação', short: 'Nova', icon: 'i-plus', primary: true },
   { href: '#/categorias', label: 'Categorias', short: 'Categorias', icon: 'i-pin' },
-  { href: '#/importar', label: 'Importar', short: 'Importar', icon: 'i-arrow-down' },
+  ...(FEATURES.importar ? [{ href: '#/importar', label: 'Importar', short: 'Importar', icon: 'i-arrow-down' }] : []),
   { href: '#/ajustes', label: 'Ajustes', short: 'Ajustes', icon: 'i-star' },
   { href: '#/ajuda', label: 'Como publicar', short: 'Ajuda', icon: 'i-help' },
 ];
@@ -242,7 +242,7 @@ async function route() {
     else if (view === 'materia' && arg) await editBySlug(target, decodeURIComponent(arg));
     else if (view === 'ajuda') helpView(target, arg);
     else if (view === 'categorias') await categoriesView(target);
-    else if (view === 'importar') await importView(target);
+    else if (view === 'importar' && FEATURES.importar) await (await import('./views/importer')).importView(target);
     else if (view === 'ajustes') await settingsView(target, me);
     else await listView(target);
   } catch (err) {

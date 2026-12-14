@@ -1,4 +1,5 @@
 import { h, icon } from '../ui';
+import { FEATURES } from '../features';
 
 type Child = Node | string;
 type Section = { id: string; title: string; body: Child[] };
@@ -118,7 +119,7 @@ const SECTIONS: Section[] = [
       ),
     ],
   },
-  {
+  ...(!FEATURES.importar ? [] : [{
     id: 'importar',
     title: 'Importar de outro site',
     body: [
@@ -130,7 +131,7 @@ const SECTIONS: Section[] = [
       ),
       tip('Recomendado: importar tudo como rascunho, revisar e publicar aos poucos. Reenviar o mesmo arquivo do WordPress não duplica nada.'),
     ],
-  },
+  }]),
   {
     id: 'editores',
     title: 'Adicionar outro editor',

@@ -1,19 +1,20 @@
 import { sb, errMsg, type Category } from '../sb';
-import { h, icon, toast, confirmDialog, slugify } from '../ui';
+import { h, icon, toast, confirmDialog, slugify, busy } from '../ui';
 
 export async function categoriesView(el: HTMLElement) {
   const list = h('div', { class: 'plist', role: 'list' });
+  const addBtn = h('button', { class: 'pbtn pbtn--primary', type: 'submit' }, icon('i-plus'), 'Criar') as HTMLButtonElement;
   const name = h('input', { class: 'pinput', required: true, maxlength: 60, placeholder: 'Ex.: Saúde' }) as HTMLInputElement;
   const addForm = h('form', { class: 'pinline' },
     h('label', { class: 'pfield' }, h('span', {}, 'Nova categoria'), name),
-    h('button', { class: 'pbtn pbtn--primary', type: 'submit' }, icon('i-plus'), 'Criar'),
+    addBtn,
   ) as HTMLFormElement;
 
   el.replaceChildren(
     h('header', { class: 'phead' },
       h('div', {}, h('h1', { class: 'phead__title' }, 'Categorias'), h('p', { class: 'phead__sub' }, 'As editorias que viram filtros no site. Use as setas para mudar a ordem.')),
     ),
-    h('section', { class: 'pcard' }, addForm),
+    h('section', { class: 'pcard pcard--add' }, addForm),
     list,
   );
 
@@ -31,15 +32,23 @@ export async function categoriesView(el: HTMLElement) {
     list.replaceChildren(...(cats.length ? cats.map(row) : [h('p', { class: 'pempty' }, 'Nenhuma categoria ainda.')]));
   }
 
+  let moving = false;
   async function reorder(i: number, dir: -1 | 1) {
     const j = i + dir;
-    if (j < 0 || j >= cats.length) return;
-    [cats[i], cats[j]] = [cats[j]!, cats[i]!];
-    const updates = cats.map((c, k) => sb().from('categories').update({ position: k + 1 }).eq('id', c.id));
-    const results = await Promise.all(updates);
-    const err = results.find((r) => r.error)?.error;
-    if (err) toast(errMsg(err), 'error');
-    await load();
+    if (moving || j < 0 || j >= cats.length) return;
+    moving = true;
+    list.setAttribute('aria-busy', 'true');
+    try {
+      [cats[i], cats[j]] = [cats[j]!, cats[i]!];
+      const updates = cats.map((c, k) => sb().from('categories').update({ position: k + 1 }).eq('id', c.id));
+      const results = await Promise.all(updates);
+      const err = results.find((r) => r.error)?.error;
+      if (err) toast(errMsg(err), 'error');
+      await load();
+    } finally {
+      moving = false;
+      list.removeAttribute('aria-busy');
+    }
     list.querySelectorAll<HTMLButtonElement>(dir < 0 ? '[data-up]' : '[data-down]')[j]?.focus();
   }
 
@@ -64,13 +73,15 @@ export async function categoriesView(el: HTMLElement) {
         h('button', { class: 'pbtn pbtn--icon', type: 'button', 'aria-label': 'Subir', 'data-up': '', disabled: i === 0, onclick: () => void reorder(i, -1) }, icon('i-arrow-up-right', 'icon icon--up')),
         h('button', { class: 'pbtn pbtn--icon', type: 'button', 'aria-label': 'Descer', 'data-down': '', disabled: i === cats.length - 1, onclick: () => void reorder(i, 1) }, icon('i-arrow-down')),
       ),
-      h('div', { class: 'prow__main' }, input, h('p', { class: 'prow__meta' }, h('span', {}, `/acontece/?categoria=${c.slug}`), h('span', {}, `${c.total} ${c.total === 1 ? 'matéria' : 'matérias'}`))),
+      h('div', { class: 'prow__name' }, input),
+      h('p', { class: 'prow__meta' }, h('span', {}, `/acontece/?categoria=${c.slug}`), h('span', {}, `${c.total} ${c.total === 1 ? 'matéria' : 'matérias'}`)),
       h('div', { class: 'prow__actions' },
         h('button', {
           class: 'pbtn pbtn--ghost pbtn--sm pbtn--icon-danger',
           type: 'button',
           'aria-label': `Excluir categoria ${c.name}`,
-          onclick: async () => {
+          onclick: async (e: Event) => {
+            const btn = e.currentTarget as HTMLButtonElement;
             const ok = await confirmDialog({
               title: `Excluir “${c.name}”?`,
               text: c.total ? `${c.total} matéria(s) ficam sem categoria (elas não são apagadas).` : undefined,
@@ -78,10 +89,12 @@ export async function categoriesView(el: HTMLElement) {
               danger: true,
             });
             if (!ok) return;
-            const { error } = await sb().from('categories').delete().eq('id', c.id);
-            if (error) return toast(errMsg(error), 'error');
-            toast('Categoria excluída.');
-            void load();
+            await busy(btn, async () => {
+              const { error } = await sb().from('categories').delete().eq('id', c.id);
+              if (error) return toast(errMsg(error), 'error');
+              toast('Categoria excluída.');
+              await load();
+            });
           },
         }, icon('i-close')),
       ),
@@ -93,11 +106,14 @@ export async function categoriesView(el: HTMLElement) {
     const v = name.value.trim();
     const slug = slugify(v);
     if (!slug) return toast('Nome inválido.', 'error');
-    const { error } = await sb().from('categories').insert({ name: v, slug, position: cats.length + 1 });
-    if (error) return toast(errMsg(error), 'error');
-    name.value = '';
-    toast(`Categoria “${v}” criada.`);
-    void load();
+    if (cats.some((c) => c.slug === slug)) return toast(`Já existe a categoria “${v}”.`, 'error');
+    await busy(addBtn, async () => {
+      const { error } = await sb().from('categories').insert({ name: v, slug, position: cats.length + 1 });
+      if (error) return toast(errMsg(error), 'error');
+      name.value = '';
+      toast(`Categoria “${v}” criada.`);
+      await load();
+    });
   });
 
   await load();

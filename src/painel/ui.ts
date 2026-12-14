@@ -25,6 +25,26 @@ export const icon = (id: string, cls = 'icon') => {
   return svg;
 };
 
+/**
+ * Trava o botão enquanto a ação roda: evita clique duplo (matéria em dobro,
+ * liga/desliga em sequência) e mostra que está trabalhando.
+ */
+export async function busy<T>(btn: HTMLButtonElement | null | undefined, fn: () => Promise<T>): Promise<T | undefined> {
+  if (btn?.disabled || btn?.getAttribute('aria-busy') === 'true') return undefined;
+  if (btn) {
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+  }
+  try {
+    return await fn();
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+    }
+  }
+}
+
 let toastBox: HTMLElement | null = null;
 export function toast(message: string, kind: 'ok' | 'error' | 'info' = 'ok') {
   toastBox ??= document.body.appendChild(h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }));

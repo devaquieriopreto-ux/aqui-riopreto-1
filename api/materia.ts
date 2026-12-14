@@ -69,10 +69,12 @@ async function fetchPost(slug: string) {
 /** Troca o atributo content/href da tag que tem o marcador indicado. */
 const setAttr = (html: string, marker: string, attr: 'content' | 'href', value: string) =>
   html.replace(new RegExp(`<(meta|link)\\b[^>]*${marker}[^>]*>`), (tag) =>
-    tag.replace(new RegExp(`${attr}="[^"]*"`), `${attr}="${esc(value)}"`),
+    tag.replace(new RegExp(`${attr}="[^"]*"`), () => `${attr}="${esc(value)}"`),
   );
+// Sempre com função de troca: no texto de troca, "$&", "$'" e "$`" teriam significado especial
+// (um título com "R$'..." bagunçaria a página).
 const slot = (html: string, name: string, value: string) =>
-  html.replace(new RegExp(`<!--ssr:${name}-->[\\s\\S]*?<!--/ssr:${name}-->`), `<!--ssr:${name}-->${value}<!--/ssr:${name}-->`);
+  html.replace(new RegExp(`<!--ssr:${name}-->[\\s\\S]*?<!--/ssr:${name}-->`), () => `<!--ssr:${name}-->${value}<!--/ssr:${name}-->`);
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -122,8 +124,8 @@ export async function GET(request: Request): Promise<Response> {
   const desc = (post.subtitle || post.excerpt || 'Notícias de São José do Rio Preto pelo Aqui é Rio Preto.').slice(0, 300);
   const image = post.cover_url && /^https?:\/\//.test(post.cover_url) ? post.cover_url : `${SITE}/og.jpg`;
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
-  html = html.replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(desc)}"`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
+  html = html.replace(/(<meta name="description" content=")[^"]*"/, (_m, start: string) => `${start}${esc(desc)}"`);
   html = setAttr(html, 'data-canonical', 'href', pageUrl);
   html = setAttr(html, 'data-og="title"', 'content', post.title);
   html = setAttr(html, 'data-og="description"', 'content', desc);
