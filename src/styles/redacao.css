@@ -1,4 +1,4 @@
-/* Barra da redação: só aparece para quem tem sessão do painel neste navegador. */
+/* Barra do Painel de notícias: só aparece para quem tem sessão do painel neste navegador. */
 .rbar {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));

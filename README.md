@@ -27,7 +27,7 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 | `/acontece/` | Todas as notícias: busca, filtro por categoria, "carregar mais" |
 | `/acontece/<slug>/` | Matéria. A função `api/materia.ts` injeta título, descrição, imagem e JSON-LD no HTML, então o link compartilhado no WhatsApp/Facebook mostra a prévia certa |
 | `/sobre/`, `/conteudo/`, `/anuncie/`, `/como-funciona/`, `/sugestoes/` | Páginas institucionais com paginação entre elas (01/06 … 06/06) |
-| `/painel/` | Painel da redação (fora do Google: `noindex`) |
+| `/painel/` | Painel de notícias (fora do Google: `noindex`) |
 | `/sitemap.xml` | Gerado na hora com as matérias publicadas |
 
 **Onde o Acontece aparece:**
@@ -37,7 +37,7 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
   - **Escura "Últimas"** com a matéria mais recente quando não há urgente. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
   - Quem fechar a faixa não a vê de novo até sair outra matéria (vale até fechar o navegador).
 - Nas páginas: as últimas notícias aparecem na home (primeira tela) e em Conteúdo ("Saiu agora no Acontece").
-- **Área da redação**: link discreto no rodapé (`/painel/`), fora do Google.
+- **Painel de notícias**: link discreto no rodapé (`/painel/`), fora do Google.
 
 ## Rodando
 
@@ -88,7 +88,7 @@ src/
     layout/                head, topo (faixa "Agora" + header), hero das páginas, paginação
     sections/              hero, agora (notícias da home), explore, sobre, conteudo, anuncie, processo, instagram…
   news/                    Acontece: busca no Supabase, cards, lista, matéria, faixa "Agora"
-  painel/                  painel da redação (login, editor, lista, categorias, importar, ajustes)
+  painel/                  Painel de notícias (login, editor, lista, categorias, importar, ajustes)
   lib/                     acesso REST ao Supabase e sanitização de HTML
   modules/                 um comportamento por arquivo (hero, intro, stack, briefing, weather, stats…)
   styles/                  tokens, base, chrome, hero, sections, pages (páginas, notícias, matéria), footer, motion
@@ -129,7 +129,7 @@ O traço vertical do **E** ganha um corte em V lateral. Não existe fonte gratui
 ## Supabase: configuração (uma vez só)
 
 1. **Banco**: no Supabase, abra **SQL Editor**, cole todo o `supabase/schema.sql` e rode. Ele cria tabelas, regras de acesso (RLS), o bucket de imagens `midia` e as categorias iniciais. Pode rodar de novo sem perder nada.
-2. **Usuário da redação**: em **Authentication → Users → Add user**, crie `dev.aquiriopreto@gmail.com` com uma senha e marque **Auto Confirm User**. Depois rode **de novo** o `schema.sql` (o final do arquivo libera esse e-mail como editor). Para liberar outra pessoa:
+2. **Usuário do painel**: em **Authentication → Users → Add user**, crie `dev.aquiriopreto@gmail.com` com uma senha e marque **Auto Confirm User**. Depois rode **de novo** o `schema.sql` (o final do arquivo libera esse e-mail como editor). Para liberar outra pessoa:
    ```sql
    insert into public.editors (user_id, email, name)
    select id, email, 'Nome' from auth.users where email = 'pessoa@exemplo.com';
@@ -151,11 +151,11 @@ O traço vertical do **E** ganha um corte em V lateral. Não existe fonte gratui
 
 Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **Depois de criar ou mudar variáveis, faça um novo deploy**: a URL e a chave pública entram no site na hora do build. O build recusa de propósito uma chave secreta no lugar da pública.
 
-## Painel da redação (`/painel`)
+## Painel de notícias (`/painel`)
 
-**Como chegar**: `https://SEU-DOMINIO/painel/` (há também um link discreto "Área da redação" no rodapé). Login por e-mail e senha; a tela explica o que é, mostra erros claros ("E-mail ou senha incorretos", "Muitas tentativas…") e tem **Esqueci minha senha**. Não existe cadastro aberto: quem administra cria os editores (ver abaixo).
+**Como chegar**: `https://SEU-DOMINIO/painel/` (há também um link discreto "Painel de notícias" no rodapé). Login por e-mail e senha; a tela explica o que é, mostra erros claros ("E-mail ou senha incorretos", "Muitas tentativas…") e tem **Esqueci minha senha**. Não existe cadastro aberto: quem administra cria os editores (ver abaixo).
 
-**Barra da redação no site**: depois de entrar no painel uma vez, o navegador fica lembrado e, navegando pelo site, aparece embaixo uma barrinha com **Nova publicação**, **Editar esta matéria** (dentro de uma matéria) e **Painel** (o "×" esconde nesta aba). Para leitores nada aparece: o site só verifica se existe a chave `arp-painel` no `localStorage`; o supabase-js e o código da barra (`src/news/redacao-bar.ts`, chunk separado) nem são baixados.
+**Barra do painel no site**: depois de entrar no painel uma vez, o navegador fica lembrado e, navegando pelo site, aparece embaixo uma barrinha com **Nova publicação**, **Editar esta matéria** (dentro de uma matéria) e **Abrir o painel** (o "×" esconde nesta aba). Para leitores nada aparece: o site só verifica se existe a chave `arp-painel` no `localStorage`; o supabase-js e o código da barra (`src/news/redacao-bar.ts`, chunk separado) nem são baixados.
 
 **Atalhos (deep links)**: `/painel/#/nova` (nova publicação), `/painel/#/editar/<id>`, `/painel/#/materia/<endereço>` (abre a matéria pelo slug; é o que a barra usa) e `/painel/#/ajuda` (passo a passo). Sem login, a tela de entrar avisa e abre o destino depois.
 

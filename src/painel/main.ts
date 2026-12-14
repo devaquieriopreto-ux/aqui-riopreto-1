@@ -19,7 +19,7 @@ window.addEventListener('beforeunload', (e) => {
 const brand = () =>
   h('a', { class: 'pbrand', href: '/' , title: 'Ver o site'},
     h('img', { src: '/brand/logo.webp', alt: '', width: 512, height: 512 }),
-    h('span', {}, h('strong', {}, 'Aqui é Rio Preto'), h('small', {}, 'Painel da redação')),
+    h('span', {}, h('strong', {}, 'Aqui é Rio Preto'), h('small', {}, 'Painel de notícias')),
   );
 
 function screen(...children: (Node | null)[]) {
@@ -93,7 +93,7 @@ function loginView(message?: string) {
   });
   screen(
     h('p', { class: 'auth__kicker' }, 'Acesso restrito'),
-    h('h1', { class: 'auth__title' }, 'Área da redação do Aqui é Rio Preto'),
+    h('h1', { class: 'auth__title' }, 'Painel de notícias do Aqui é Rio Preto'),
     h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias do Acontece, que aparecem na página inicial e em ', h('a', { href: '/acontece/' }, '/acontece/'), '.'),
     note ? h('p', { class: 'auth__note' }, note) : null,
     form,

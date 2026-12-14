@@ -469,7 +469,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
         ? 'Onde ela aparece (pode levar até um minuto):'
         : sit === 'agendada'
           ? 'Ela entra no site sozinha nesse horário, nestes lugares:'
-          : 'Só a redação vê. Para colocar no site, escolha “Publicar agora” ou “Agendar” e salve de novo.';
+          : 'Só quem entra no painel vê. Para colocar no site, escolha “Publicar agora” ou “Agendar” e salve de novo.';
     const heading = h('h2', { class: 'pdone__title', id: 'pdone-t', tabindex: '-1' }, icon('i-check'), title);
     doneBox.className = `pdone pdone--${sit}`;
     doneBox.replaceChildren(

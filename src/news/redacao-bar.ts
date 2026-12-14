@@ -52,21 +52,21 @@ export function mountRedacaoBar() {
 
   const bar = document.createElement('aside');
   bar.className = 'rbar';
-  bar.setAttribute('aria-label', 'Barra da redação');
+  bar.setAttribute('aria-label', 'Atalhos do Painel de notícias');
 
   const tag = document.createElement('span');
   tag.className = 'rbar__tag';
-  tag.textContent = 'Redação';
+  tag.textContent = 'Painel de notícias';
 
   const slug = currentSlug();
   const items: HTMLElement[] = [tag, link('/painel/#/nova', 'Nova publicação', 'Nova', 'i-plus', true)];
   if (slug) items.push(link(`/painel/#/materia/${slug}`, 'Editar esta matéria', 'Editar', 'i-edit'));
-  items.push(link('/painel/', 'Painel', 'Painel', null));
+  items.push(link('/painel/', 'Abrir o painel', 'Painel', null));
 
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'rbar__close';
-  close.setAttribute('aria-label', 'Esconder a barra da redação nesta aba');
+  close.setAttribute('aria-label', 'Esconder a barra do painel nesta aba');
   close.title = 'Esconder nesta aba';
   close.append(iconEl('i-close'));
   close.addEventListener('click', () => {

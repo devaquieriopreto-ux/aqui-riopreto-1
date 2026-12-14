@@ -1,5 +1,5 @@
 /**
- * Barra da redação no site público.
+ * Barra do Painel de notícias no site público.
  *
  * Aparece só quando este navegador tem uma sessão do painel salva (chave `arp-painel`,
  * a mesma que o supabase-js do /painel usa). Aqui NÃO carregamos o supabase-js: só

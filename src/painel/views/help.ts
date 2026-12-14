@@ -26,11 +26,11 @@ const SECTIONS: Section[] = [
     title: 'Entrar no painel',
     body: [
       ol(
-        ['Abra ', code('/painel/'), ' no site (tem o link discreto “Área da redação” no rodapé).'],
+        ['Abra ', code('/painel/'), ' no site (tem o link discreto “Painel de notícias” no rodapé).'],
         'Entre com o e-mail e a senha que o administrador criou para você.',
         ['Esqueceu a senha? Clique em ', b('Esqueci minha senha'), ': chega um link no e-mail para criar outra.'],
       ),
-      tip('Depois de entrar uma vez, este navegador fica lembrado. Ao navegar pelo site aparece embaixo a ', b('barra da redação'), ' com os atalhos “Nova publicação”, “Editar esta matéria” (dentro de uma matéria) e “Painel”. Só aparece para quem entrou no painel; os leitores não veem.'),
+      tip('Depois de entrar uma vez, este navegador fica lembrado. Ao navegar pelo site aparece embaixo a ', b('barra do painel'), ' com os atalhos “Nova publicação”, “Editar esta matéria” (dentro de uma matéria) e “Painel”. Só aparece para quem entrou no painel; os leitores não veem.'),
     ],
   },
   {
@@ -113,7 +113,7 @@ const SECTIONS: Section[] = [
     body: [
       ul(
         ['Na lista de ', b('Publicações'), ', clique no título ou em ', b('Editar'), '. Use os filtros (Rascunhos, Agendadas, Publicadas, Urgentes) e a busca.'],
-        ['Navegando no site, abra a matéria e use ', b('Editar esta matéria'), ' na barra da redação.'],
+        ['Navegando no site, abra a matéria e use ', b('Editar esta matéria'), ' na barra do painel.'],
         ['Para excluir, use o ', b('×'), ' na lista ou ', b('Excluir'), ' no editor. Não dá para desfazer.'],
       ),
     ],
@@ -158,7 +158,7 @@ export function helpView(el: HTMLElement, focusId?: string) {
     h('header', { class: 'phead' },
       h('div', {},
         h('h1', { class: 'phead__title' }, 'Como publicar'),
-        h('p', { class: 'phead__sub' }, 'O passo a passo do painel da redação, do login até a matéria no ar.'),
+        h('p', { class: 'phead__sub' }, 'O passo a passo do Painel de notícias, do login até a matéria no ar.'),
       ),
       h('a', { class: 'pbtn pbtn--primary', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
     ),
