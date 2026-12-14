@@ -1236,6 +1236,8 @@ select.pinput {
 }
 .auth__intro a {
   color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .auth__note {
   padding: 0.65rem 0.8rem;
