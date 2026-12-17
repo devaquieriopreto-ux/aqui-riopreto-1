@@ -145,11 +145,12 @@
         </fieldset>
 
         <fieldset class="briefing__group briefing__group--fields">
-          <legend><span>6</span> Quem está chamando? <small>(opcional)</small></legend>
+          <legend><span>6</span> Quem está chamando? <small>(só o @ é obrigatório)</small></legend>
           <div class="fields">
             <label class="field"><span class="field__label">Seu nome</span><input type="text" name="name" autocomplete="name" maxlength="60" placeholder="Ex.: Ana" /></label>
             <label class="field"><span class="field__label">Empresa / negócio</span><input type="text" name="company" autocomplete="organization" maxlength="80" placeholder="Ex.: Doceria da Ana" /></label>
-            <label class="field field--wide field--at"><span class="field__label">Instagram do negócio</span><span class="field__at" aria-hidden="true">@</span><input type="text" name="instagram" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="doceriadaana" /></label>
+            <label class="field field--wide field--at" for="briefing-instagram"><span class="field__label">Instagram do negócio <span class="field__req">(obrigatório)</span></span><span class="field__at" aria-hidden="true">@</span><input type="text" id="briefing-instagram" name="instagram" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="doceriadaana" required aria-required="true" aria-describedby="briefing-instagram-error" data-briefing-ig /></label>
+            <p class="field__error field--wide" id="briefing-instagram-error" role="alert" data-briefing-ig-error hidden><svg class="icon" aria-hidden="true"><use href="#i-alert" /></svg> O Instagram é obrigatório: informe o @ do seu negócio para enviar o pedido.</p>
           </div>
         </fieldset>
       </form>

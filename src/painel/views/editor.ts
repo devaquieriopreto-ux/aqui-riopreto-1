@@ -470,6 +470,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
       h('li', {}, h('strong', {}, 'Notícias'), ' (', h('a', { href: '/acontece/', target: '_blank', rel: 'noopener' }, '/acontece/'), ')'),
       h('li', {}, h('strong', {}, 'Endereço próprio'), ': ', h('code', {}, url)),
       s.is_urgent ? h('li', {}, h('strong', {}, 'Faixa vermelha “Agora”'), ' no topo de todas as páginas') : null,
+      s.is_urgent ? h('li', {}, h('strong', {}, '“O que acontece agora”'), ' em vermelho no cabeçalho, até o visitante abrir a matéria') : null,
     );
     const title =
       sit === 'publicada' ? 'Publicada! Já está no site.' : sit === 'agendada' ? `Agendada para ${when}.` : 'Rascunho salvo.';
@@ -615,7 +616,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
           h('div', { class: 'pactions pactions--minor' }, viewLink, deleteBtn),
         ),
         h('section', { class: 'pcard' },
-          h('label', { class: 'ptoggle ptoggle--urgent' }, urgent, h('span', {}, h('strong', {}, 'Urgente (faixa vermelha "Agora")'), h('small', {}, 'Aparece no topo de todas as páginas.'))),
+          h('label', { class: 'ptoggle ptoggle--urgent' }, urgent, h('span', {}, h('strong', {}, 'Urgente (faixa vermelha "Agora")'), h('small', {}, 'Aparece no topo de todas as páginas e acende o “O que acontece agora” no cabeçalho (some para cada visitante depois que ele abre a matéria).'))),
           urgentField,
           h('label', { class: 'ptoggle' }, featured, h('span', {}, h('strong', {}, 'Destaque'), h('small', {}, 'Ganha o card grande na home.'))),
         ),

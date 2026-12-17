@@ -51,6 +51,12 @@
       var alert = JSON.parse(sessionStorage.getItem('arp:alert') || 'null');
       if (alert && alert.slug && sessionStorage.getItem('arp:alert-off') !== alert.slug && (alert.urgent || location.pathname.indexOf('/acontece/') !== 0)) h.classList.add('has-alert');
     } catch (e) {}
+    try {
+      // "O que acontece agora": reserva o espaço antes do bundle se há urgente que este visitante não leu
+      var urg = JSON.parse(sessionStorage.getItem('arp:urgent') || 'null');
+      var seenUrg = JSON.parse(localStorage.getItem('arp:urgent-seen') || '[]');
+      if (urg && urg.items && urg.items.some(function (i) { return seenUrg.indexOf(i.id) < 0; })) h.classList.add('has-urgent');
+    } catch (e) {}
     window.__arpFallback = setTimeout(function () {
       h.classList.remove('js', 'is-intro');
     }, 4000);

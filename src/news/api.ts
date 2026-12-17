@@ -45,6 +45,17 @@ export async function fetchTicker() {
   return data[0] ?? null;
 }
 
+export type UrgentItem = Pick<FeedItem, 'id' | 'slug' | 'title' | 'published_at'>;
+
+/** Notícias urgentes no ar agora (urgent_now = is_urgent e dentro do prazo), da mais recente para a mais antiga. */
+export async function fetchUrgent() {
+  const { data } = await rest<UrgentItem[]>(
+    'post_feed?select=id,slug,title,published_at&urgent_now=is.true&order=published_at.desc&limit=10',
+    { timeout: 5000 },
+  );
+  return data;
+}
+
 export async function fetchPost(slug: string) {
   const p = new URLSearchParams({
     select: `${FEED_COLUMNS},cover_credit,author_name,updated_at,category_id`,
