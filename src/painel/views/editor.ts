@@ -467,7 +467,7 @@ export async function editorView(el: HTMLElement, id: string | null) {
       : '';
     const places = h('ul', { class: 'pdone__list' },
       h('li', {}, h('strong', {}, 'Página inicial'), s.is_featured ? ', com o card grande de destaque' : ', nas últimas notícias'),
-      h('li', {}, h('strong', {}, 'Acontece'), ' (', h('a', { href: '/acontece/', target: '_blank', rel: 'noopener' }, '/acontece/'), ')'),
+      h('li', {}, h('strong', {}, 'Notícias'), ' (', h('a', { href: '/acontece/', target: '_blank', rel: 'noopener' }, '/acontece/'), ')'),
       h('li', {}, h('strong', {}, 'Endereço próprio'), ': ', h('code', {}, url)),
       s.is_urgent ? h('li', {}, h('strong', {}, 'Faixa vermelha “Agora”'), ' no topo de todas as páginas') : null,
     );

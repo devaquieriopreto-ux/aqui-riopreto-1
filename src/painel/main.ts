@@ -94,7 +94,7 @@ function loginView(message?: string) {
   screen(
     h('p', { class: 'auth__kicker' }, 'Acesso restrito'),
     h('h1', { class: 'auth__title' }, 'Painel de notícias do Aqui é Rio Preto'),
-    h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias do Acontece, que aparecem na página inicial e em ', h('a', { href: '/acontece/' }, '/acontece/'), '.'),
+    h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias de Notícias, que aparecem na página inicial e em ', h('a', { href: '/acontece/' }, '/acontece/'), '.'),
     note ? h('p', { class: 'auth__note' }, note) : null,
     form,
     h('details', { class: 'auth__help' },

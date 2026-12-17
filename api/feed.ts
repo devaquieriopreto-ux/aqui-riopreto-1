@@ -1,6 +1,6 @@
 /**
  * /feed.xml  →  (rewrite no vercel.json)  →  GET /api/feed
- * RSS 2.0 com as últimas 50 matérias do Acontece (Google, agregadores, leitores de RSS).
+ * RSS 2.0 com as últimas 50 matérias de Notícias (Google, agregadores, leitores de RSS).
  * Cache de 10 min na Vercel.
  */
 const env = (...names: string[]) => names.map((n) => process.env[n]?.trim()).find(Boolean) ?? '';
@@ -50,12 +50,12 @@ export async function GET(): Promise<Response> {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     '<channel>',
-    '<title>Acontece — Aqui é Rio Preto</title>',
+    '<title>Notícias — Aqui é Rio Preto</title>',
     `<link>${SITE}/acontece/</link>`,
     `<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />`,
     '<description>O que está acontecendo em São José do Rio Preto agora: cidade, trânsito, clima, eventos e indicações.</description>',
     '<language>pt-br</language>',
-    `<image><url>${SITE}/brand/logo-512.png</url><title>Acontece — Aqui é Rio Preto</title><link>${SITE}/acontece/</link></image>`,
+    `<image><url>${SITE}/brand/logo-512.png</url><title>Notícias — Aqui é Rio Preto</title><link>${SITE}/acontece/</link></image>`,
     posts[0] ? `<lastBuildDate>${new Date(posts[0].published_at).toUTCString()}</lastBuildDate>` : '',
     ...items,
     '</channel>',

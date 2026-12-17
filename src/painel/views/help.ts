@@ -89,7 +89,7 @@ const SECTIONS: Section[] = [
     body: [
       ul(
         [b('Página inicial'), ': nas últimas notícias (a marcada como ', b('Destaque'), ' ganha o card grande).'],
-        [b('Acontece'), ' (', code('/acontece/'), '): a lista completa, com busca e filtro por categoria.'],
+        [b('Notícias'), ' (', code('/acontece/'), '): a lista completa, com busca e filtro por categoria.'],
         [b('Página própria'), ': ', code('/acontece/endereco-da-materia/'), ', pronta para compartilhar.'],
         [b('Faixa vermelha “Agora”'), ': no topo de todas as páginas, só quando marcada como urgente.'],
       ),
