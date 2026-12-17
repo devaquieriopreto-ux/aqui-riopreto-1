@@ -111,24 +111,6 @@
 .weather[hidden] {
   display: none;
 }
-.weather__live {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: #ff5a4e;
-  box-shadow: 0 0 0 0 rgb(255 90 78 / 0.6);
-  animation: live 1.8s infinite;
-}
-@keyframes live {
-  70% { box-shadow: 0 0 0 7px rgb(255 90 78 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(255 90 78 / 0); }
-}
-/* última leitura guardada (API fora do ar): sem o "ao vivo" pulsando */
-.weather--stale .weather__live {
-  background: currentColor;
-  opacity: 0.45;
-  animation: none;
-}
 .weather__label {
   opacity: 0.8;
 }
@@ -363,6 +345,10 @@
   .weather__label,
   .weather__note {
     display: none;
+  }
+  /* leitura antiga: no celular o "medido às" aparece, senão não haveria aviso nenhum */
+  .weather--stale .weather__note {
+    display: inline;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
