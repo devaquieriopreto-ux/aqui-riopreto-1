@@ -123,6 +123,12 @@
   70% { box-shadow: 0 0 0 7px rgb(255 90 78 / 0); }
   100% { box-shadow: 0 0 0 0 rgb(255 90 78 / 0); }
 }
+/* última leitura guardada (API fora do ar): sem o "ao vivo" pulsando */
+.weather--stale .weather__live {
+  background: currentColor;
+  opacity: 0.45;
+  animation: none;
+}
 .weather__label {
   opacity: 0.8;
 }

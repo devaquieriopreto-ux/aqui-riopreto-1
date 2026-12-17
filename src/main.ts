@@ -58,7 +58,7 @@ async function boot() {
   initPauta();
   initAccordion();
   void initAlert();
-  void initWeather();
+  initWeather();
   void initStats();
   initNews();
   void initArticle();
