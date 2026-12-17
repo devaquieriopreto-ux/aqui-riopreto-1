@@ -48,14 +48,18 @@
     try { seen = sessionStorage.getItem('arp:intro') === '1'; } catch (e) {}
     if ('{{$intro}}' === '1' && !reduce && !seen) h.classList.add('is-intro');
     try {
-      var alert = JSON.parse(sessionStorage.getItem('arp:alert') || 'null');
-      if (alert && alert.slug && sessionStorage.getItem('arp:alert-off') !== alert.slug && (alert.urgent || location.pathname.indexOf('/acontece/') !== 0)) h.classList.add('has-alert');
-    } catch (e) {}
-    try {
-      // "O que acontece agora": reserva o espaço antes do bundle se há urgente que este visitante não leu
-      var urg = JSON.parse(sessionStorage.getItem('arp:urgent') || 'null');
+      // reserva o espaço da faixa do topo e do "O que acontece agora" antes do bundle
+      // (mesma escolha de alert.ts e urgent.ts: urgente que este visitante ainda não leu)
       var seenUrg = JSON.parse(localStorage.getItem('arp:urgent-seen') || '[]');
-      if (urg && urg.items && urg.items.some(function (i) { return seenUrg.indexOf(i.id) < 0; })) h.classList.add('has-urgent');
+      var unread = function (i) { return seenUrg.indexOf(i.id) < 0; };
+      var alert = JSON.parse(sessionStorage.getItem('arp:alert') || 'null');
+      var items = (alert && alert.items) || [];
+      var pick = null;
+      for (var k = 0; k < items.length && !pick; k++) if (items[k].urgent_now && unread(items[k])) pick = items[k];
+      for (var j = 0; j < items.length && !pick; j++) if (!items[j].urgent_now) pick = items[j];
+      if (pick && sessionStorage.getItem('arp:alert-off') !== pick.slug && (pick.urgent_now || location.pathname.indexOf('/acontece/') !== 0)) h.classList.add('has-alert');
+      var urg = JSON.parse(sessionStorage.getItem('arp:urgent') || 'null');
+      if (urg && urg.items && urg.items.some(unread)) h.classList.add('has-urgent');
     } catch (e) {}
     window.__arpFallback = setTimeout(function () {
       h.classList.remove('js', 'is-intro');

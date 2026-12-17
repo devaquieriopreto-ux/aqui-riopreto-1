@@ -36,7 +36,7 @@ const writeJson = (store: Storage, key: string, value: unknown) => {
   }
 };
 
-const seenIds = (): string[] => {
+export const seenIds = (): string[] => {
   const v = readJson<unknown>(localStorage, SEEN);
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 };
@@ -48,12 +48,22 @@ const cachedItems = () => readJson<Cached>(sessionStorage, CACHE);
  * Só guarda o id se a matéria é (ou acabou de ser) uma urgente, para a lista não crescer à toa.
  */
 export function markUrgentSeen(post: { id: string; urgent_now?: boolean }) {
-  const listed = cachedItems()?.items.some((i) => i.id === post.id) ?? false;
+  const listed =
+    (cachedItems()?.items.some((i) => i.id === post.id) ?? false) ||
+    (readJson<{ items?: { id: string; urgent_now: boolean }[] }>(sessionStorage, 'arp:alert')?.items?.some((i) => i.id === post.id && i.urgent_now) ?? false);
   if (!post.urgent_now && !listed) return;
   const seen = seenIds();
   if (seen.includes(post.id)) return;
   writeJson(localStorage, SEEN, [...seen, post.id].slice(-MAX_SEEN));
   window.dispatchEvent(new CustomEvent(EVENT));
+}
+
+/** Avisa quando o visitante lê uma urgente (nesta aba ou em outra do mesmo navegador). */
+export function onUrgentSeen(cb: () => void) {
+  window.addEventListener(EVENT, cb);
+  window.addEventListener('storage', (e) => {
+    if (e.key === SEEN) cb();
+  });
 }
 
 export function initUrgent() {
@@ -115,8 +125,5 @@ export function initUrgent() {
   });
 
   // leu a matéria nesta aba (article.ts) ou em outra aba do mesmo navegador
-  window.addEventListener(EVENT, () => render(false));
-  window.addEventListener('storage', (e) => {
-    if (e.key === SEEN) render(false);
-  });
+  onUrgentSeen(() => render(false));
 }

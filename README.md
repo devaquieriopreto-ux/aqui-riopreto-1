@@ -36,8 +36,8 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 - No cabeçalho: "Início" é o primeiro link e "Acontece" fica em vermelho, com o selo "Agora". No celular e no tablet, um botão vermelho "Acontece" fica ao lado do WhatsApp, e o menu também destaca o Acontece.
 - **"O que acontece agora"** (botão vermelho no cabeçalho): aparece quando há matéria urgente que o visitante ainda não leu e leva direto a ela. A matéria conta como lida quando a página dela abre (não no clique); a partir daí o botão some para aquele visitante (ids guardados em `localStorage`, `arp:urgent-seen`). Uma nova urgente faz o botão voltar; com várias, mostra a mais recente ainda não lida. No desktop largo fica na linha do cabeçalho; abaixo de 1560 px fica pendurado logo abaixo dele, centralizado (`src/news/urgent.ts`).
 - Na faixa do topo, em todas as páginas:
-  - **Vermelha "Agora"** quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha).
-  - **Escura "Últimas"** com a matéria mais recente quando não há urgente. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
+  - **Vermelha "Agora"** quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha) que o visitante ainda não abriu. Depois que ele abre a matéria, a faixa vermelha some para ele (mesmo registro do "O que acontece agora") e volta quando sai outra urgente.
+  - **Escura "Últimas"** com a matéria comum mais recente quando não há urgente a ler. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
   - Quem fechar a faixa não a vê de novo até sair outra matéria (vale até fechar o navegador).
 - Nas páginas: as últimas notícias aparecem na home (primeira tela) e em Conteúdo ("Saiu agora no Acontece").
 - **Painel de notícias**: link discreto no rodapé (`/painel/`), fora do Google.
