@@ -52,7 +52,7 @@ export async function listView(el: HTMLElement) {
 
   el.replaceChildren(
     h('header', { class: 'phead' },
-      h('div', {}, h('h1', { class: 'phead__title' }, 'Publicações'), h('p', { class: 'phead__sub' }, 'As matérias do Acontece: crie, edite, agende e marque como urgente.')),
+      h('div', {}, h('h1', { class: 'phead__title' }, 'Publicações'), h('p', { class: 'phead__sub' }, 'As matérias de Notícias: crie, edite, agende e marque como urgente.')),
       h('a', { class: 'pbtn pbtn--primary pbtn--lg', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
     ),
     h('div', { class: 'ptoolbar' }, chips, search),
@@ -180,7 +180,7 @@ function firstTime() {
     h('li', { class: 'pfirst__step' }, h('span', { class: 'pfirst__n', 'aria-hidden': 'true' }, String(n)), h('div', {}, h('strong', {}, title), h('p', {}, text)));
   return h('section', { class: 'pfirst', 'aria-labelledby': 'pfirst-t' },
     h('h2', { class: 'pfirst__title', id: 'pfirst-t' }, 'Escreva sua primeira publicação'),
-    h('p', { class: 'pfirst__lead' }, 'Ainda não há nenhuma matéria no Acontece. Leva poucos minutos:'),
+    h('p', { class: 'pfirst__lead' }, 'Ainda não há nenhuma matéria em Notícias. Leva poucos minutos:'),
     h('ol', { class: 'pfirst__steps' },
       step(1, 'Clique em “Nova publicação”', 'Escreva o título e a linha fina (o resumo que aparece no compartilhamento).'),
       step(2, 'Coloque a capa e a categoria', 'Arraste uma foto para o quadro da capa e escolha a categoria na coluna da direita.'),

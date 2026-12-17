@@ -139,11 +139,11 @@
   border-radius: 50%;
   background: var(--cream);
   color: var(--ink);
-  transition: transform 0.8s var(--ease-back), background-color 0.35s;
+  transition: background-color 0.35s, color 0.35s;
 }
 .credit__mark svg {
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 .credit__link:hover {
   background: var(--cream);
@@ -151,7 +151,6 @@
   box-shadow: none;
 }
 .credit__link:hover .credit__mark {
-  transform: rotate(180deg);
   background: var(--blue);
   color: var(--cream);
 }

@@ -269,7 +269,7 @@ export async function GET(request: Request): Promise<Response> {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Acontece', item: `${SITE}/acontece/` },
+          { '@type': 'ListItem', position: 2, name: 'Notícias', item: `${SITE}/acontece/` },
           ...(post.category_name && post.category_slug
             ? [{ '@type': 'ListItem', position: 3, name: post.category_name, item: `${SITE}/acontece/?categoria=${post.category_slug}` }]
             : []),

@@ -5,6 +5,7 @@
  * Se um dia o volume crescer ou o uso for comercial, contrate o plano da Open-Meteo e
  * coloque a chave em OPEN_METEO_API_KEY na Vercel: o código já usa o endpoint pago.
  * A resposta fica 15 min no cache da Vercel, então a API é chamada no máximo ~100x/dia.
+ * `time` é o horário da leitura (segundos Unix); o site usa para saber se o dado está velho.
  */
 const LAT = -20.8113;
 const LON = -49.3758;
@@ -17,20 +18,23 @@ export async function GET(): Promise<Response> {
     longitude: String(LON),
     current: 'temperature_2m,weather_code,is_day',
     timezone: 'America/Sao_Paulo',
+    // horário da leitura em segundos Unix: o navegador calcula a idade do dado sem depender de fuso
+    timeformat: 'unixtime',
     ...(key ? { apikey: key } : {}),
   }).toString();
 
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error(`open-meteo ${res.status}`);
-    const data = (await res.json()) as { current?: { temperature_2m: number; weather_code: number; is_day: number; time: string } };
-    if (!data.current || typeof data.current.temperature_2m !== 'number') throw new Error('resposta inválida');
-    const { temperature_2m, weather_code, is_day, time } = data.current;
+    const data = (await res.json()) as { current?: { temperature_2m: number; weather_code: number; is_day: number; time: number } };
+    const c = data.current;
+    if (!c || typeof c.temperature_2m !== 'number' || typeof c.weather_code !== 'number') throw new Error('resposta inválida');
+    const { temperature_2m, weather_code, is_day, time } = c;
     return Response.json(
       { current: { temperature_2m, weather_code, is_day, time }, source: 'open-meteo' },
       { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=900, stale-while-revalidate=1800' } },
     );
-  } catch (err) {
+  } catch {
     return Response.json({ error: 'clima indisponível' }, { status: 502, headers: { 'Cache-Control': 'public, s-maxage=60' } });
   }
 }

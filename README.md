@@ -232,7 +232,7 @@ O Bing aceita importar a propriedade direto do Search Console (bing.com/webmaste
 
 ## Clima e seguidores
 
-**Clima** (chip do hero): usa o [Open-Meteo](https://open-meteo.com), que não pede chave nem cadastro. O site chama `/api/clima`, que consulta o Open-Meteo pelo servidor com cache de 15 minutos, então milhares de visitas viram poucas consultas. O plano gratuito é para uso não comercial; se o site for tratado como comercial, contrate o plano pago e coloque a chave em `OPEN_METEO_API_KEY` (o código já muda de endpoint sozinho). Se a API falhar, o chip some.
+**Clima** (chip do hero): usa o [Open-Meteo](https://open-meteo.com), que não pede chave nem cadastro. O site chama `/api/clima`, que consulta o Open-Meteo pelo servidor com cache de 15 minutos, então milhares de visitas viram poucas consultas. O plano gratuito é para uso não comercial; se o site for tratado como comercial, contrate o plano pago e coloque a chave em `OPEN_METEO_API_KEY` (o código já muda de endpoint sozinho). O chip se atualiza sozinho a cada 15 min (só com a aba visível) e guarda a última leitura no navegador. Se a API falhar, mostra essa leitura por até 3 h, sem o ponto "ao vivo" e com "medido às HHhMM"; sem leitura recente, o chip some.
 
 **Seguidores** (hero, Sobre, Instagram): `/api/instagram` busca na **Instagram Graph API**, que é gratuita, com cache de 6 horas. Ordem de tentativa: Instagram → número digitado em *Painel → Ajustes* → número padrão de `src/config.ts`. Para ligar o automático (uma vez):
 
