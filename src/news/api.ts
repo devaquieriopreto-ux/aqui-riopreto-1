@@ -34,15 +34,30 @@ export async function fetchCategories() {
   return data;
 }
 
-export type TickerItem = Pick<FeedItem, 'slug' | 'title' | 'published_at' | 'urgent_now'>;
+export type TickerItem = Pick<FeedItem, 'id' | 'slug' | 'title' | 'published_at' | 'urgent_now'>;
 
-/** Manchete da faixa do topo: a urgente mais recente; se não houver, a última publicada. */
+/**
+ * Candidatas da faixa do topo: as urgentes no ar (mais recente primeiro) e, depois delas,
+ * as últimas publicadas. A faixa escolhe a primeira urgente que o visitante ainda não leu;
+ * sem nenhuma, a última matéria comum (alert.ts).
+ */
 export async function fetchTicker() {
   const { data } = await rest<TickerItem[]>(
-    'post_feed?select=slug,title,published_at,urgent_now&order=urgent_now.desc,published_at.desc&limit=1',
+    'post_feed?select=id,slug,title,published_at,urgent_now&order=urgent_now.desc,published_at.desc&limit=12',
     { timeout: 5000 },
   );
-  return data[0] ?? null;
+  return data;
+}
+
+export type UrgentItem = Pick<FeedItem, 'id' | 'slug' | 'title' | 'published_at'>;
+
+/** Notícias urgentes no ar agora (urgent_now = is_urgent e dentro do prazo), da mais recente para a mais antiga. */
+export async function fetchUrgent() {
+  const { data } = await rest<UrgentItem[]>(
+    'post_feed?select=id,slug,title,published_at&urgent_now=is.true&order=published_at.desc&limit=10',
+    { timeout: 5000 },
+  );
+  return data;
 }
 
 export async function fetchPost(slug: string) {

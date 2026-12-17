@@ -24,6 +24,7 @@ import { initFooter } from './modules/footer';
 import { initStats } from './modules/stats';
 import { markCurrentNav, preparePageHero, pageHeroScroll, initPager } from './modules/pages';
 import { initAlert } from './news/alert';
+import { initUrgent } from './news/urgent';
 import { initNews } from './news/feed';
 import { initArticle } from './news/article';
 import { initRedacao } from './news/redacao';
@@ -58,8 +59,10 @@ async function boot() {
   initPauta();
   initAccordion();
   void initAlert();
+  initUrgent();
   initWeather();
-  void initStats();
+  // seguidores ao vivo: o mesmo número vai para o hero, Sobre, Instagram e o contador do preloader
+  const followers = initStats();
   initNews();
   void initArticle();
   initRedacao();
@@ -88,7 +91,7 @@ async function boot() {
   // triggers criados fora da ordem do DOM: ordena para que pins acima sejam calculados primeiro
   ScrollTrigger.sort();
 
-  await runIntro(site.stats.followers);
+  await runIntro(followers, site.stats.followers);
   scroller.start();
   hero.play();
   pageHero.play();

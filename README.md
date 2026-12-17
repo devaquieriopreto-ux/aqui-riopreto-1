@@ -34,9 +34,10 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 
 **Onde o Acontece aparece:**
 - No cabeçalho: "Início" é o primeiro link e "Acontece" fica em vermelho, com o selo "Agora". No celular e no tablet, um botão vermelho "Acontece" fica ao lado do WhatsApp, e o menu também destaca o Acontece.
+- **"O que acontece agora"** (botão vermelho no cabeçalho): aparece quando há matéria urgente que o visitante ainda não leu e leva direto a ela. A matéria conta como lida quando a página dela abre (não no clique); a partir daí o botão some para aquele visitante (ids guardados em `localStorage`, `arp:urgent-seen`). Uma nova urgente faz o botão voltar; com várias, mostra a mais recente ainda não lida. No desktop largo fica na linha do cabeçalho; abaixo de 1560 px fica pendurado logo abaixo dele, centralizado (`src/news/urgent.ts`).
 - Na faixa do topo, em todas as páginas:
-  - **Vermelha "Agora"** quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha).
-  - **Escura "Últimas"** com a matéria mais recente quando não há urgente. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
+  - **Vermelha "Agora"** quando há uma matéria marcada como urgente no painel (pode ter hora para sair sozinha) que o visitante ainda não abriu. Depois que ele abre a matéria, a faixa vermelha some para ele (mesmo registro do "O que acontece agora") e volta quando sai outra urgente.
+  - **Escura "Últimas"** com a matéria comum mais recente quando não há urgente a ler. Ela some dentro do próprio Acontece, onde as notícias já estão na tela.
   - Quem fechar a faixa não a vê de novo até sair outra matéria (vale até fechar o navegador).
 - Nas páginas: as últimas notícias aparecem na home (primeira tela) e em Conteúdo ("Saiu agora no Acontece").
 - **Painel de notícias**: link discreto no rodapé (`/painel/`), fora do Google.
@@ -103,7 +104,7 @@ public/                    logo, capivara, favicons, og.jpg, manifest, robots, f
 2. **Hero compacto**: letreiro que se ajusta à tela, capivara com anel de texto, seguidores e clima ao vivo. Logo abaixo, o painel de notícias já aparece na primeira tela, convidando a rolar.
 3. **Acontece**: notícias do painel, com destaque, categorias, busca e matérias relacionadas. Sem notícias publicadas, aparece um aviso (o site nunca inventa conteúdo).
 4. **Páginas institucionais** com paginação animada entre elas e transição de página "tela que sobe".
-5. **Anuncie**: formatos + **montador de pedido** com 6 perguntas (objetivo, formatos, quando, material, ramo, contato). Toda opção "Outro" abre uma caixa de texto, e a mensagem do WhatsApp pode ser editada à mão antes de enviar.
+5. **Anuncie**: formatos + **montador de pedido** com 6 perguntas (objetivo, formatos, quando, material, ramo, contato). O Instagram do negócio é obrigatório: sem ele o botão não abre o WhatsApp e mostra o aviso no campo. Toda opção "Outro" abre uma caixa de texto, e a mensagem do WhatsApp pode ser editada à mão antes de enviar.
 6. **No Instagram**: celular com o perfil em HTML/CSS, capas das últimas matérias, botão "Seguir" que vira "Seguindo" com coraçõezinhos e contador de seguidores.
 7. **Conteúdo**: os sete assuntos (carrossel horizontal), os formatos do perfil (Reels, feed, Stories, Destaques, Acontece, Direct), o bloco do Instagram e as últimas notícias.
 8. **Sugestões**:
@@ -164,7 +165,7 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
 **Atalhos (deep links)**: `/painel/#/nova` (nova publicação), `/painel/#/editar/<id>`, `/painel/#/materia/<endereço>` (abre a matéria pelo slug; é o que a barra usa) e `/painel/#/ajuda` (passo a passo). Sem login, a tela de entrar avisa e abre o destino depois.
 
 - **Publicações**: lista com filtros (rascunhos, agendadas, publicadas, urgentes), busca, botão rápido de "Urgente", ver no site, editar, excluir. Na primeira vez (nada publicado), mostra "Escreva sua primeira publicação" com 4 passos.
-- **Nova publicação** (botão azul em destaque no menu; no computador a coluna da direita acompanha a rolagem, no celular e tablet Salvar e Prévia ficam numa barra fixa embaixo): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora") e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
+- **Nova publicação** (botão azul em destaque no menu; no computador a coluna da direita acompanha a rolagem, no celular e tablet Salvar e Prévia ficam numa barra fixa embaixo): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora" e botão "O que acontece agora" no cabeçalho) e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
 - **Categorias**: criar, renomear, reordenar (é a ordem dos filtros no site), excluir.
 - **Importar** (desligado nesta primeira fase; para ligar, troque `importar: false` para `true` em `src/painel/features.ts`): traz matérias de uma base existente, sempre com revisão antes de gravar:
   - **WordPress**: Ferramentas → Exportar → Posts (arquivo `.xml`). Traz título, texto (parágrafos, imagens com legenda, vídeos do YouTube), resumo, data, categoria, autor e imagem destacada. Ignora páginas, anexos e lixeira.
@@ -234,7 +235,7 @@ O Bing aceita importar a propriedade direto do Search Console (bing.com/webmaste
 
 **Clima** (chip do hero): usa o [Open-Meteo](https://open-meteo.com), que não pede chave nem cadastro. O site chama `/api/clima`, que consulta o Open-Meteo pelo servidor com cache de 15 minutos, então milhares de visitas viram poucas consultas. O plano gratuito é para uso não comercial; se o site for tratado como comercial, contrate o plano pago e coloque a chave em `OPEN_METEO_API_KEY` (o código já muda de endpoint sozinho). O chip se atualiza sozinho a cada 15 min (só com a aba visível) e guarda a última leitura no navegador. Se a API falhar, mostra essa leitura por até 3 h, sem o ponto "ao vivo" e com "medido às HHhMM"; sem leitura recente, o chip some.
 
-**Seguidores** (hero, Sobre, Instagram): `/api/instagram` busca na **Instagram Graph API**, que é gratuita, com cache de 6 horas. Ordem de tentativa: Instagram → número digitado em *Painel → Ajustes* → número padrão de `src/config.ts`. Para ligar o automático (uma vez):
+**Seguidores** (preloader, hero, Sobre, Instagram): `/api/instagram` busca na **Instagram Graph API**, que é gratuita, com cache de 6 horas. Ordem de tentativa: Instagram → número digitado em *Painel → Ajustes* → número padrão de `src/config.ts`. Para ligar o automático (uma vez):
 
 1. A conta @aquieriopreto precisa ser **Profissional** (Criador de conteúdo ou Empresa).
 2. Em [developers.facebook.com](https://developers.facebook.com), crie um app do tipo *Business* e adicione o produto **Instagram → API setup with Instagram login**.

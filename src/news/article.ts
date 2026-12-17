@@ -5,6 +5,7 @@ import { articleUrl, fullDate, readingLabel } from './format';
 import { renderBlocks } from './render';
 import { loadRelated } from './feed';
 import { safeUrl } from '../lib/sanitize';
+import { markUrgentSeen } from './urgent';
 import type { Post } from './types';
 
 export const slugFromLocation = () => {
@@ -142,6 +143,8 @@ function render(post: Post) {
   if (body) renderBlocks(post.body, body);
   $('[data-article-foot]')?.removeAttribute('hidden');
   initShare(post);
+  // o visitante abriu a urgente: o "O que acontece agora" do cabeçalho some para ele
+  markUrgentSeen(post);
 
   if (!reduceMotion) {
     gsap.from(['[data-article-title]', '[data-article-subtitle]', '.article__meta-row'], { y: 30, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08 });

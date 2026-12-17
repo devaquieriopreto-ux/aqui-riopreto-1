@@ -106,6 +106,17 @@ export function initBriefing() {
   const clock = () => {
     if (time) time.textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
   };
+  /* Instagram do negócio é obrigatório: sem ele o botão não abre o WhatsApp */
+  const ig = $<HTMLInputElement>('[data-briefing-ig]', form);
+  const igError = $('[data-briefing-ig-error]', form);
+  const igOk = () => !ig || handle(ig.value) !== '';
+  const setIgError = (on: boolean) => {
+    if (!ig) return;
+    if (igError) igError.hidden = !on;
+    ig.setAttribute('aria-invalid', String(on));
+    ig.closest('.field')?.classList.toggle('is-invalid', on);
+  };
+
   const syncLink = () => {
     const msg = text.value.trim() || buildMessage(read());
     send.href = waLink(msg);
@@ -169,7 +180,26 @@ export function initBriefing() {
     update();
     text.focus();
   });
-  send.addEventListener('click', () => syncLink());
+  /** Sem Instagram o envio é bloqueado: mostra o aviso e leva ao campo. */
+  const guard = (e: MouseEvent) => {
+    syncLink();
+    if (igOk()) return;
+    e.preventDefault();
+    setIgError(true);
+    ig?.focus();
+  };
+  send.addEventListener('click', guard);
+  // clique do meio (nova aba) também não pode passar
+  send.addEventListener('auxclick', (e) => {
+    if (e.button === 1) guard(e);
+  });
+  ig?.addEventListener('input', () => {
+    if (ig.getAttribute('aria-invalid') === 'true' && igOk()) setIgError(false);
+  });
+  ig?.addEventListener('blur', () => {
+    // só acusa depois que a pessoa passou pelo campo e saiu sem preencher (ou ao tentar enviar)
+    if (ig.value.trim() && !igOk()) setIgError(true);
+  });
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   form.addEventListener('submit', (e) => e.preventDefault());
