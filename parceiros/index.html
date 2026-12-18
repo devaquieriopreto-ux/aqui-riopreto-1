@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- @include layout/head.html title="Parceiros em Rio Preto — Aqui é Rio Preto" description="Os negócios parceiros do Aqui é Rio Preto em São José do Rio Preto: onde ficam, Instagram, site, WhatsApp e benefícios para quem chega pelo perfil." path="/parceiros/" robots="index, follow" ogtype="website" -->
+  </head>
+  <body data-page="parceiros">
+    <!-- @include layout/top.html -->
+
+    <div class="page">
+      <main id="conteudo">
+        <div class="stack">
+          <!-- @include layout/page-hero.html n="02" word="Parceiros" crumb="Parceiros" lead="Quem faz Rio Preto acontecer junto com a gente." -->
+
+          <section class="feed partners panel panel--cream" aria-labelledby="partners-title">
+            <div class="container">
+              <h2 class="visually-hidden" id="partners-title">Parceiros</h2>
+              <div class="feed__tools">
+                <form class="search" role="search" data-partners-search>
+                  <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+                  <label class="visually-hidden" for="partners-q">Buscar parceiros</label>
+                  <input id="partners-q" type="search" name="q" placeholder="Buscar por nome, ramo ou o que você procura…" enterkeyhint="search" autocomplete="off" maxlength="80" />
+                  <button class="search__clear" type="button" aria-label="Limpar busca" data-partners-clear hidden><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+                </form>
+                <div class="chips chips--feed" data-partners-chips role="group" aria-label="Filtrar por ramo" hidden></div>
+              </div>
+              <p class="feed__status" data-partners-status aria-live="polite"></p>
+
+              <div class="partners__list" data-partners aria-busy="true">
+                <div class="partners__grid">
+                  <div class="ncard--skeleton"><span></span><span></span><span></span></div>
+                  <div class="ncard--skeleton"><span></span><span></span><span></span></div>
+                  <div class="ncard--skeleton"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+
+              <p class="partners__note">
+                <svg class="icon" aria-hidden="true"><use href="#i-handshake" /></svg>
+                <span>Os parceiros são negócios que têm parceria comercial com o Aqui é Rio Preto. Benefícios e condições são de responsabilidade de cada parceiro.</span>
+              </p>
+            </div>
+          </section>
+
+          <section class="partners-cta panel panel--blue" aria-labelledby="partners-cta-title">
+            <div class="container partners-cta__inner">
+              <div>
+                <p class="eyebrow eyebrow--light">Seja parceiro</p>
+                <h2 class="partners-cta__title display" id="partners-cta-title" data-reveal="lines">Sua marca aqui, na vitrine da cidade.</h2>
+              </div>
+              <div class="partners-cta__side">
+                <p class="partners-cta__text" data-reveal="up">Perfil com logo, fotos, Instagram, site e WhatsApp, matérias no Notícias e o público do @{{site.handle}} conhecendo o seu negócio.</p>
+                <div class="partners-cta__actions" data-reveal="up">
+                  <a class="btn btn--caramel" href="{{wa:Olá, Aqui é Rio Preto! Vim pelo site e quero ser parceiro.}}" target="_blank" rel="noopener">
+                    <svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg><span>Quero ser parceiro</span>
+                  </a>
+                  <a class="btn btn--line-light" href="/anuncie/"><span>Ver formatos</span><svg class="icon btn__arrow" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- @include layout/pager.html tone="ink" next="/sobre/" nextn="03" nextlabel="Sobre" prev="/acontece/" prevlabel="Notícias" -->
+      </main>
+    </div>
+
+    <!-- @include layout/bottom.html -->
+  </body>
+</html>

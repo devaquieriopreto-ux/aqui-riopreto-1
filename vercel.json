@@ -27,6 +27,14 @@
     {
       "source": "/acontece/:slug([a-z0-9-]+)/",
       "destination": "/api/materia?slug=:slug"
+    },
+    {
+      "source": "/parceiros/:slug([a-z0-9-]+)",
+      "destination": "/api/parceiro?slug=:slug"
+    },
+    {
+      "source": "/parceiros/:slug([a-z0-9-]+)/",
+      "destination": "/api/parceiro?slug=:slug"
     }
   ],
   "crons": [
@@ -80,6 +88,15 @@
       ]
     },
     {
+      "source": "/parceiros/parceiro.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -111,6 +128,11 @@
     {
       "source": "/acontece/:slug([a-z0-9-]+)",
       "destination": "/acontece/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/parceiros/:slug([a-z0-9-]+)",
+      "destination": "/parceiros/:slug/",
       "permanent": true
     },
     {

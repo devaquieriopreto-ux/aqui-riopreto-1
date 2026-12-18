@@ -7,6 +7,8 @@ import { categoriesView } from './views/categories';
 import { FEATURES } from './features';
 import { settingsView } from './views/settings';
 import { helpView } from './views/help';
+import { partnersView } from './views/partners';
+import { partnerEditorView } from './views/partner-editor';
 
 const root = document.getElementById('painel')!;
 type Editor = { name: string; email: string };
@@ -45,6 +47,8 @@ function intentNote() {
   const hash = location.hash;
   if (hash === '#/nova') return 'Depois de entrar, o editor de nova publicação abre direto.';
   if (/^#\/(editar|materia)\//.test(hash)) return 'Depois de entrar, a matéria abre direto para edição.';
+  if (hash === '#/parceiros/novo') return 'Depois de entrar, o cadastro de novo parceiro abre direto.';
+  if (/^#\/parceiros\//.test(hash)) return 'Depois de entrar, o parceiro abre direto para edição.';
   return '';
 }
 
@@ -94,7 +98,7 @@ function loginView(message?: string) {
   screen(
     h('p', { class: 'auth__kicker' }, 'Acesso restrito'),
     h('h1', { class: 'auth__title' }, 'Painel de notícias do Aqui é Rio Preto'),
-    h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias de Notícias, que aparecem na página inicial e em ', h('a', { href: '/acontece/' }, '/acontece/'), '.'),
+    h('p', { class: 'auth__intro' }, 'É aqui que a equipe escreve, agenda e publica as matérias de Notícias (página inicial e ', h('a', { href: '/acontece/' }, '/acontece/'), ') e cadastra os ', h('a', { href: '/parceiros/' }, 'Parceiros'), '.'),
     note ? h('p', { class: 'auth__note' }, note) : null,
     form,
     h('details', { class: 'auth__help' },
@@ -183,6 +187,7 @@ const NAV = [
   { href: '#/materias', label: 'Publicações', short: 'Lista', icon: 'i-layers' },
   { href: '#/nova', label: 'Nova publicação', short: 'Nova', icon: 'i-plus', primary: true },
   { href: '#/categorias', label: 'Categorias', short: 'Categorias', icon: 'i-pin' },
+  { href: '#/parceiros', label: 'Parceiros', short: 'Parceiros', icon: 'i-handshake' },
   ...(FEATURES.importar ? [{ href: '#/importar', label: 'Importar', short: 'Importar', icon: 'i-arrow-down' }] : []),
   { href: '#/ajustes', label: 'Ajustes', short: 'Ajustes', icon: 'i-star' },
   { href: '#/ajuda', label: 'Como publicar', short: 'Ajuda', icon: 'i-help' },
@@ -229,11 +234,14 @@ async function route() {
   if (!main) shell();
   const hash = location.hash || '#/materias';
   document.querySelectorAll<HTMLAnchorElement>('.pnav__link').forEach((a) => {
-    const on = hash === a.dataset.route || (a.dataset.route === '#/materias' && /^#\/(editar|materia)\//.test(hash));
+    const on =
+      hash === a.dataset.route ||
+      (a.dataset.route === '#/materias' && /^#\/(editar|materia)\//.test(hash)) ||
+      (a.dataset.route === '#/parceiros' && hash.startsWith('#/parceiros/'));
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  const [, view, arg] = hash.split('/');
+  const [, view, arg, arg2] = hash.split('/');
   const target = main!;
   target.replaceChildren(h('p', { class: 'ploading' }, 'Carregando…'));
   try {
@@ -242,6 +250,10 @@ async function route() {
     else if (view === 'materia' && arg) await editBySlug(target, decodeURIComponent(arg));
     else if (view === 'ajuda') helpView(target, arg);
     else if (view === 'categorias') await categoriesView(target);
+    else if (view === 'parceiros' && arg === 'novo') await partnerEditorView(target, null);
+    else if (view === 'parceiros' && arg === 'editar' && arg2) await partnerEditorView(target, { id: decodeURIComponent(arg2) });
+    else if (view === 'parceiros' && arg === 'endereco' && arg2) await partnerEditorView(target, { slug: decodeURIComponent(arg2) });
+    else if (view === 'parceiros') await partnersView(target);
     else if (view === 'importar' && FEATURES.importar) await (await import('./views/importer')).importView(target);
     else if (view === 'ajustes') await settingsView(target, me);
     else await listView(target);

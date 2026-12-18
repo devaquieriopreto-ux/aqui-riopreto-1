@@ -35,11 +35,11 @@ function applyMeta(post: Post) {
   if (location.pathname.endsWith('materia.html')) history.replaceState(null, '', articleUrl(post.slug) + location.hash);
 }
 
-function initShare(post: Post) {
+/** Botões de compartilhar (matéria e perfil de parceiro usam a mesma marcação). */
+export function initShare(title: string, url: string) {
   const box = $('[data-share]');
   if (!box) return;
-  const url = `${location.origin}${articleUrl(post.slug)}`;
-  const text = `${post.title} — Aqui é Rio Preto`;
+  const text = `${title} — Aqui é Rio Preto`;
   $<HTMLAnchorElement>('[data-share-wa]', box)!.href = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
   $<HTMLAnchorElement>('[data-share-fb]', box)!.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   $<HTMLAnchorElement>('[data-share-x]', box)!.href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
@@ -60,7 +60,7 @@ function initShare(post: Post) {
   const native = $<HTMLButtonElement>('[data-share-native]', box);
   if (native && 'share' in navigator) {
     native.hidden = false;
-    native.addEventListener('click', () => void navigator.share({ title: post.title, text, url }).catch(() => {}));
+    native.addEventListener('click', () => void navigator.share({ title, text, url }).catch(() => {}));
   }
   box.hidden = false;
 }
@@ -142,7 +142,7 @@ function render(post: Post) {
   const body = $('[data-article-body]');
   if (body) renderBlocks(post.body, body);
   $('[data-article-foot]')?.removeAttribute('hidden');
-  initShare(post);
+  initShare(post.title, `${location.origin}${articleUrl(post.slug)}`);
   // o visitante abriu a urgente: o "O que acontece agora" do cabeçalho some para ele
   markUrgentSeen(post);
 

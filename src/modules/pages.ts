@@ -3,7 +3,8 @@ import { splitChars } from './hero';
 
 /** Página atual: marca o link do menu/cabeçalho/paginação (aria-current). */
 export function markCurrentNav() {
-  const page = document.body.dataset.page === 'materia' ? 'acontece' : document.body.dataset.page;
+  const raw = document.body.dataset.page;
+  const page = raw === 'materia' ? 'acontece' : raw === 'parceiro' ? 'parceiros' : raw;
   $$<HTMLAnchorElement>('[data-nav]').forEach((a) => {
     const on = a.dataset.nav === page;
     a.classList.toggle('is-active', on);

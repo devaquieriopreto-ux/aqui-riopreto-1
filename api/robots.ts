@@ -17,6 +17,7 @@ export function GET(): Response {
     'Disallow: /api/',
     // template cru da matéria (a versão certa é /acontece/<endereco>/)
     'Disallow: /acontece/materia.html',
+    'Disallow: /parceiros/parceiro.html',
     '',
     `Sitemap: ${SITE}/sitemap.xml`,
     `Sitemap: ${SITE}/news-sitemap.xml`,
