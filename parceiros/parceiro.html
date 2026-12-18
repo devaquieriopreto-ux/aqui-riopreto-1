@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- @include layout/head.html title="Parceiros — Aqui é Rio Preto" description="Parceiros do Aqui é Rio Preto em São José do Rio Preto." path="/parceiros/" robots="index, follow" ogtype="profile" -->
+    <!--ssr:head--><!--/ssr:head-->
+  </head>
+  <body data-page="parceiro">
+    <!-- @include layout/top.html -->
+
+    <div class="page">
+      <main id="conteudo">
+        <article class="partner" data-partner aria-labelledby="partner-title">
+          <header class="article__head partner__head" id="topo">
+            <div class="hero__bg" aria-hidden="true"><span class="hero__glow"></span><span class="hero__grid"></span></div>
+            <div class="container partner__head-inner">
+              <nav class="crumbs" aria-label="Você está em">
+                <a href="/">Início</a>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+                <a href="/parceiros/">Parceiros</a>
+              </nav>
+              <div class="partner__id">
+                <div class="partner__logo-slot" data-partner-logo><!--ssr:logo--><span class="plogo partner__logo plogo--loading"></span><!--/ssr:logo--></div>
+                <div class="partner__id-text">
+                  <p class="partner__seg" data-partner-seg><!--ssr:segment--><!--/ssr:segment--></p>
+                  <h1 class="partner__title" id="partner-title" data-partner-title><!--ssr:title-->Carregando parceiro…<!--/ssr:title--></h1>
+                  <p class="partner__tagline" data-partner-tagline><!--ssr:tagline--><!--/ssr:tagline--></p>
+                </div>
+              </div>
+              <div class="partner__cta" data-partner-cta></div>
+            </div>
+          </header>
+
+          <div class="partner__sheet">
+            <div class="partner__layout">
+              <div class="partner__main">
+                <figure class="partner__cover" data-partner-cover hidden>
+                  <img alt="" data-partner-cover-img />
+                </figure>
+                <h2 class="partner__about" data-partner-about hidden>Sobre</h2>
+                <div class="article__body prose partner__body" data-partner-body><!--ssr:body-->
+                  <div class="ncard--skeleton article__skeleton"><span></span><span></span><span></span><span></span></div>
+                <!--/ssr:body--></div>
+                <div class="article__state" data-partner-state hidden></div>
+              </div>
+
+              <aside class="partner__aside" data-partner-aside aria-label="Contato e informações">
+                <section class="partner__perk" data-partner-perk hidden aria-labelledby="perk-title">
+                  <p class="partner__perk-kicker"><svg class="icon" aria-hidden="true"><use href="#i-gift" /></svg><span id="perk-title">Benefício para quem vem pelo Aqui é Rio Preto</span></p>
+                  <p class="partner__perk-text" data-partner-perk-text></p>
+                  <div class="partner__code" data-partner-code hidden>
+                    <span class="partner__code-label">Código</span>
+                    <strong class="partner__code-value" data-partner-code-value></strong>
+                    <button class="partner__code-copy" type="button" data-partner-code-copy><svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg><span>Copiar</span></button>
+                  </div>
+                </section>
+
+                <section class="partner__info" aria-labelledby="info-title">
+                  <h2 class="partner__info-title" id="info-title">Contato</h2>
+                  <ul class="partner__contacts" data-partner-contacts><!--ssr:contacts--><!--/ssr:contacts--></ul>
+                  <div class="partner__hours" data-partner-hours hidden>
+                    <p class="partner__hours-title"><svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>Horário</p>
+                    <p class="partner__hours-text" data-partner-hours-text></p>
+                  </div>
+                </section>
+
+                <div class="share partner__share" data-share hidden>
+                  <span class="share__label">Compartilhar</span>
+                  <a class="share__btn share__btn--wa" data-share-wa target="_blank" rel="noopener" aria-label="Compartilhar no WhatsApp"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
+                  <a class="share__btn" data-share-fb target="_blank" rel="noopener" aria-label="Compartilhar no Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook" /></svg></a>
+                  <a class="share__btn" data-share-x target="_blank" rel="noopener" aria-label="Compartilhar no X"><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></a>
+                  <button class="share__btn" type="button" data-share-copy aria-label="Copiar link"><svg class="icon" aria-hidden="true"><use href="#i-link" /></svg></button>
+                  <button class="share__btn share__btn--native" type="button" data-share-native aria-label="Compartilhar" hidden><svg class="icon" aria-hidden="true"><use href="#i-share" /></svg></button>
+                </div>
+
+                <p class="partner__disclosure"><svg class="icon" aria-hidden="true"><use href="#i-handshake" /></svg>Parceiro comercial do Aqui é Rio Preto.</p>
+              </aside>
+            </div>
+
+            <footer class="article__foot partner__foot" data-partner-foot hidden>
+              <a class="btn btn--line-dark" href="/parceiros/"><svg class="icon btn__back" aria-hidden="true"><use href="#i-arrow" /></svg><span>Todos os parceiros</span></a>
+              <a class="btn btn--ink" href="{{wa:Olá, Aqui é Rio Preto! Vim pelo site e quero ser parceiro.}}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp" /></svg><span>Quero ser parceiro</span></a>
+            </footer>
+          </div>
+        </article>
+
+        <section class="related panel panel--ink" aria-labelledby="partner-news-title" data-partner-news hidden>
+          <div class="container">
+            <header class="agora__head">
+              <p class="agora__kicker"><span class="live-dot" aria-hidden="true"></span>Notícias</p>
+              <h2 class="agora__title display" id="partner-news-title">Saiu no Aqui é Rio Preto</h2>
+              <a class="agora__all" href="/acontece/">Ver tudo <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            </header>
+            <div class="news" data-partner-news-list></div>
+          </div>
+        </section>
+
+        <section class="related panel panel--sand partner-more" aria-labelledby="partner-more-title" data-partner-more hidden>
+          <div class="container">
+            <header class="agora__head">
+              <p class="agora__kicker partner-more__kicker"><svg class="icon" aria-hidden="true"><use href="#i-handshake" /></svg>Parceiros</p>
+              <h2 class="agora__title display" id="partner-more-title">Conheça também</h2>
+              <a class="agora__all" href="/parceiros/">Ver todos <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+            </header>
+            <div data-partner-more-list></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script id="partner-data" type="application/json"><!--ssr:data-->null<!--/ssr:data--></script>
+    <!-- @include layout/bottom.html -->
+  </body>
+</html>

@@ -42,6 +42,15 @@ function link(href: string, full: string, short: string, iconId: string | null, 
   return a;
 }
 
+/** Slug do parceiro aberto (/parceiros/:slug/ ou o template com ?slug=). */
+function currentPartner(): string | null {
+  if (document.body.dataset.page !== 'parceiro') return null;
+  const q = new URLSearchParams(location.search).get('slug');
+  const m = location.pathname.match(/^\/parceiros\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
+  const slug = q ?? (m && m[1] !== 'parceiro' ? m[1]! : null);
+  return slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
+}
+
 export function mountRedacaoBar() {
   try {
     if (sessionStorage.getItem(HIDE_KEY)) return;
@@ -59,8 +68,16 @@ export function mountRedacaoBar() {
   tag.textContent = 'Painel de notícias';
 
   const slug = currentSlug();
-  const items: HTMLElement[] = [tag, link('/painel/#/nova', 'Nova publicação', 'Nova', 'i-plus', true)];
+  const partner = currentPartner();
+  const onPartners = partner || document.body.dataset.page === 'parceiros';
+  const items: HTMLElement[] = [
+    tag,
+    onPartners
+      ? link('/painel/#/parceiros/novo', 'Novo parceiro', 'Novo', 'i-plus', true)
+      : link('/painel/#/nova', 'Nova publicação', 'Nova', 'i-plus', true),
+  ];
   if (slug) items.push(link(`/painel/#/materia/${slug}`, 'Editar esta matéria', 'Editar', 'i-edit'));
+  if (partner) items.push(link(`/painel/#/parceiros/endereco/${partner}`, 'Editar este parceiro', 'Editar', 'i-edit'));
   items.push(link('/painel/', 'Abrir o painel', 'Painel', null));
 
   const close = document.createElement('button');

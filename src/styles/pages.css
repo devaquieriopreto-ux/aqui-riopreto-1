@@ -940,11 +940,9 @@ html {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(0.75rem, 1.4vw, 1.25rem);
 }
+/* seis portas (Parceiros a Sugestões): duas linhas de três */
 .explore__list > li {
   grid-column: span 2;
-}
-.explore__list > li:nth-child(-n + 2) {
-  grid-column: span 3;
 }
 .xcard {
   position: relative;
@@ -1014,21 +1012,15 @@ html {
   outline-offset: 4px;
 }
 @media (max-width: 900px) {
-  .explore__list > li,
-  .explore__list > li:nth-child(-n + 2) {
+  .explore__list > li {
     grid-column: span 3;
-  }
-  .explore__list > li:last-child {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 560px) {
   .explore__list {
     grid-template-columns: 1fr;
   }
-  .explore__list > li,
-  .explore__list > li:nth-child(-n + 2),
-  .explore__list > li:last-child {
+  .explore__list > li {
     grid-column: auto;
   }
   .xcard {
@@ -2313,14 +2305,14 @@ html {
   color: #8f160f;
 }
 
-/* menu do celular: 7 itens cabem em telas baixas; se ainda faltar espaço (celular deitado), rola */
+/* menu do celular: 8 itens cabem em telas baixas; se ainda faltar espaço (celular deitado), rola */
 .menu {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .menu__t {
-  font-size: min(clamp(2.6rem, 11vw, 5rem), 6.4svh);
+  font-size: min(clamp(2.6rem, 11vw, 5rem), 5.8svh);
 }
 .menu__capy {
   /* decoração: não entra na altura rolável do menu */

@@ -10,6 +10,7 @@
 --    • editors        quem pode entrar no /painel (ligado ao Supabase Auth)
 --    • integrations   tokens e caches de integrações (só o servidor lê)
 --    • site_settings  ajustes editáveis no painel (ex.: número de seguidores manual)
+--    • partners       parceiros (logo, texto em blocos, Instagram, site, WhatsApp…)
 --    • post_feed      view pública usada pelo site (já traz a categoria)
 --    • category_stats view com o total de matérias publicadas por categoria
 --    • bucket "midia" no Storage para as capas e imagens das matérias
@@ -152,6 +153,78 @@ create table if not exists public.site_settings (
 );
 
 -- -----------------------------------------------------------------------------
+-- Parceiros (página /parceiros/ e /parceiros/<slug>/)
+--   body: mesmos blocos das matérias (texto, imagem, vídeo/Instagram, link).
+--   Contatos vazios não aparecem no site (nenhum ícone sem destino).
+--   instagram/tiktok: só o usuário, sem @ · whatsapp: só dígitos com DDI (5517…)
+-- -----------------------------------------------------------------------------
+create table if not exists public.partners (
+  id           uuid primary key default gen_random_uuid(),
+  slug         text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 120),
+  name         text not null check (char_length(name) between 1 and 120),
+  segment      text check (char_length(segment) <= 60),
+  tagline      text check (char_length(tagline) <= 240),
+  logo_url     text check (logo_url ~ '^https?://'),
+  logo_bg      text check (logo_bg ~ '^#[0-9a-fA-F]{6}$'),
+  cover_url    text check (cover_url ~ '^https?://'),
+  cover_alt    text check (char_length(cover_alt) <= 300),
+  body         jsonb not null default '[]'::jsonb check (jsonb_typeof(body) = 'array'),
+  instagram    text check (instagram ~ '^[A-Za-z0-9._]{1,30}$'),
+  tiktok       text check (tiktok ~ '^[A-Za-z0-9._]{1,30}$'),
+  facebook     text check (facebook ~ '^https?://'),
+  website      text check (website ~ '^https?://'),
+  whatsapp     text check (whatsapp ~ '^[0-9]{10,15}$'),
+  phone        text check (char_length(phone) <= 30),
+  email        text check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 160),
+  address      text check (char_length(address) <= 200),
+  maps_url     text check (maps_url ~ '^https?://'),
+  hours        text check (char_length(hours) <= 400),
+  perk         text check (char_length(perk) <= 240),
+  perk_code    text check (char_length(perk_code) <= 40),
+  status       text not null default 'draft' check (status in ('draft', 'published')),
+  published_at timestamptz,
+  is_featured  boolean not null default false,
+  search       tsvector generated always as (
+                 setweight(to_tsvector('portuguese', coalesce(name, '')), 'A') ||
+                 setweight(to_tsvector('portuguese', coalesce(segment, '') || ' ' || coalesce(tagline, '')), 'B') ||
+                 setweight(jsonb_to_tsvector('portuguese', body, '["string"]'), 'D')
+               ) stored,
+  created_by   uuid default auth.uid() references auth.users (id) on delete set null,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  constraint partners_published_has_date check (status <> 'published' or published_at is not null)
+);
+comment on table public.partners is 'Parceiros do Aqui é Rio Preto (página /parceiros/). Só os publicados aparecem no site.';
+comment on column public.partners.perk is 'Benefício para quem vem pelo Aqui é Rio Preto (ex.: 10% de desconto). Vazio = sem benefício.';
+
+create index if not exists partners_list_idx       on public.partners (is_featured desc, name) where status = 'published';
+create index if not exists partners_search_idx     on public.partners using gin (search);
+create index if not exists partners_created_by_idx on public.partners (created_by);
+
+create or replace function private.partners_before_write()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  if new.status = 'published' and new.published_at is null then
+    new.published_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists partners_before_write on public.partners;
+create trigger partners_before_write
+  before insert or update on public.partners
+  for each row execute function private.partners_before_write();
+
+-- Matéria ligada a um parceiro ("Conteúdo em parceria com…" e "Na mídia" na página do parceiro)
+alter table public.posts add column if not exists partner_id uuid references public.partners (id) on delete set null;
+create index if not exists posts_partner_idx on public.posts (partner_id, published_at desc) where partner_id is not null;
+
+-- -----------------------------------------------------------------------------
 -- Views públicas (security_invoker: respeitam o RLS de quem consulta)
 -- -----------------------------------------------------------------------------
 create or replace view public.post_feed
@@ -177,7 +250,8 @@ select
   c.slug as category_slug,
   c.name as category_name,
   p.search,
-  p.updated_at
+  p.updated_at,
+  p.partner_id
 from public.posts p
 left join public.categories c on c.id = p.category_id;
 
@@ -201,6 +275,7 @@ alter table public.categories   enable row level security;
 alter table public.posts        enable row level security;
 alter table public.integrations enable row level security;
 alter table public.site_settings enable row level security;
+alter table public.partners     enable row level security;
 
 -- editors: cada um enxerga só o próprio cadastro (o painel usa isso para saber se é editor)
 drop policy if exists "editors: ver o próprio cadastro" on public.editors;
@@ -274,17 +349,44 @@ create policy "site_settings: editores editam" on public.site_settings
   using ((select private.is_editor()))
   with check ((select private.is_editor()));
 
+-- partners: o público lê só os publicados; editores fazem tudo
+drop policy if exists "partners: leitura pública dos publicados" on public.partners;
+create policy "partners: leitura pública dos publicados" on public.partners
+  for select to anon, authenticated
+  using (status = 'published');
+
+drop policy if exists "partners: editores leem tudo" on public.partners;
+create policy "partners: editores leem tudo" on public.partners
+  for select to authenticated
+  using ((select private.is_editor()));
+
+drop policy if exists "partners: editores inserem" on public.partners;
+create policy "partners: editores inserem" on public.partners
+  for insert to authenticated
+  with check ((select private.is_editor()));
+
+drop policy if exists "partners: editores editam" on public.partners;
+create policy "partners: editores editam" on public.partners
+  for update to authenticated
+  using ((select private.is_editor()))
+  with check ((select private.is_editor()));
+
+drop policy if exists "partners: editores excluem" on public.partners;
+create policy "partners: editores excluem" on public.partners
+  for delete to authenticated
+  using ((select private.is_editor()));
+
 -- Permissões explícitas (não dependem dos padrões do projeto)
 revoke all on public.editors, public.categories, public.posts, public.integrations, public.site_settings,
-              public.post_feed, public.category_stats from anon, authenticated;
-grant select on public.categories, public.posts, public.post_feed, public.category_stats, public.site_settings to anon, authenticated;
-grant insert, update, delete on public.categories, public.posts to authenticated;
+              public.partners, public.post_feed, public.category_stats from anon, authenticated;
+grant select on public.categories, public.posts, public.post_feed, public.category_stats, public.site_settings, public.partners to anon, authenticated;
+grant insert, update, delete on public.categories, public.posts, public.partners to authenticated;
 grant insert, update on public.site_settings to authenticated;
 grant select on public.editors to authenticated;
 grant all on public.integrations to service_role;
 
 -- -----------------------------------------------------------------------------
--- Storage: bucket público "midia" (capas e imagens das matérias, até 5 MB)
+-- Storage: bucket público "midia" (capas e imagens das matérias e logos dos parceiros, até 5 MB)
 -- -----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('midia', 'midia', true, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'])

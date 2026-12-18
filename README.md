@@ -26,7 +26,9 @@ Sem framework de UI: HTML em parciais, CSS puro com tokens e módulos TS pequeno
 | `/` | Home: hero compacto e, já na primeira tela, o painel "O que rola em Rio Preto hoje" com as últimas notícias |
 | `/acontece/` | Todas as notícias: busca, filtro por categoria, "carregar mais" |
 | `/acontece/<slug>/` | Matéria. A função `api/materia.ts` injeta título, descrição, imagem e JSON-LD no HTML, então o link compartilhado no WhatsApp/Facebook mostra a prévia certa |
-| `/sobre/`, `/conteudo/`, `/anuncie/`, `/como-funciona/`, `/sugestoes/` | Páginas institucionais com paginação entre elas (01/06 … 06/06) |
+| `/parceiros/` | Parceiros: cards com logo, ramo, benefício e ícones só dos contatos preenchidos; busca e filtro por ramo; chamada "Seja parceiro" |
+| `/parceiros/<slug>/` | Perfil do parceiro. A função `api/parceiro.ts` injeta título, descrição, logo/foto, texto e JSON-LD (`LocalBusiness` com Instagram/site em `sameAs`) no HTML. Traz contato, horário, benefício com código para copiar, as matérias ligadas a ele e outros parceiros |
+| `/sobre/`, `/conteudo/`, `/anuncie/`, `/como-funciona/`, `/sugestoes/` | Páginas institucionais com paginação entre elas (a sequência vai de Notícias 01 e Parceiros 02 até Sugestões 07) |
 | `/painel/` | Painel de notícias (fora do Google: `noindex`) |
 | `/sitemap.xml` | Gerado na hora com as matérias publicadas |
 | `/news-sitemap.xml` | Sitemap do Google Notícias (matérias das últimas 48 h) |
@@ -79,8 +81,8 @@ Um token desconhecido derruba o build de propósito, para nenhum `{{…}}` vazar
 
 ```
 index.html, sobre/, conteudo/, anuncie/,     cascas das páginas (<head>, SEO e ordem das seções)
-  como-funciona/, sugestoes/, acontece/, 404.html, painel/
-api/                       funções da Vercel: materia, sitemap, clima, instagram, cron/instagram-refresh
+  como-funciona/, sugestoes/, acontece/, parceiros/, 404.html, painel/
+api/                       funções da Vercel: materia, parceiro, sitemap, clima, instagram, cron/instagram-refresh
 supabase/
   schema.sql               banco completo (tabelas, RLS, storage, categorias, editor inicial)
   tests/                   stub do Supabase + testes de RLS
@@ -91,10 +93,11 @@ src/
     layout/                head, topo (faixa "Agora" + header), hero das páginas, paginação
     sections/              hero, agora (notícias da home), explore, sobre, conteudo, anuncie, processo, instagram…
   news/                    Acontece: busca no Supabase, cards, lista, matéria, faixa "Agora"
-  painel/                  Painel de notícias (login, editor, lista, categorias, importar, ajustes)
+  parceiros/               Parceiros: lista, perfil, contatos (só os preenchidos), quadro na matéria
+  painel/                  Painel de notícias (login, editor, lista, categorias, parceiros, importar, ajustes)
   lib/                     acesso REST ao Supabase e sanitização de HTML
   modules/                 um comportamento por arquivo (hero, intro, stack, briefing, weather, stats…)
-  styles/                  tokens, base, chrome, hero, sections, pages (páginas, notícias, matéria), footer, motion
+  styles/                  tokens, base, chrome, hero, sections, pages (páginas, notícias, matéria), parceiros, footer, motion
 public/                    logo, capivara, favicons, og.jpg, manifest, robots, fontes
 ```
 
@@ -131,7 +134,7 @@ O traço vertical do **E** ganha um corte em V lateral. Não existe fonte gratui
 
 ## Supabase: configuração (uma vez só)
 
-1. **Banco**: no Supabase, abra **SQL Editor**, cole todo o `supabase/schema.sql` e rode. Ele cria tabelas, regras de acesso (RLS), o bucket de imagens `midia` e as categorias iniciais. Pode rodar de novo sem perder nada.
+1. **Banco**: no Supabase, abra **SQL Editor**, cole todo o `supabase/schema.sql` e rode. Ele cria tabelas (incluindo `partners`, dos parceiros), regras de acesso (RLS), o bucket de imagens `midia` e as categorias iniciais. Pode rodar de novo sem perder nada: **quem já tinha o banco precisa rodar de novo para ligar os Parceiros** (até lá, o painel avisa "Falta atualizar o banco" e o site mostra a página vazia, sem erro).
 2. **Usuário do painel**: em **Authentication → Users → Add user**, crie `dev.aquiriopreto@gmail.com` com uma senha e marque **Auto Confirm User**. Depois rode **de novo** o `schema.sql` (o final do arquivo libera esse e-mail como editor). Para liberar outra pessoa:
    ```sql
    insert into public.editors (user_id, email, name)
@@ -167,6 +170,7 @@ Também valem os nomes `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. **
 - **Publicações**: lista com filtros (rascunhos, agendadas, publicadas, urgentes), busca, botão rápido de "Urgente", ver no site, editar, excluir. Na primeira vez (nada publicado), mostra "Escreva sua primeira publicação" com 4 passos.
 - **Nova publicação** (botão azul em destaque no menu; no computador a coluna da direita acompanha a rolagem, no celular e tablet Salvar e Prévia ficam numa barra fixa embaixo): título, linha fina, capa (arrasta a foto ou envia; o painel reduz para WebP antes de subir), corpo em blocos (texto com negrito/itálico/intertítulos/listas/citação/link, imagem, vídeo do YouTube ou post do Instagram, botão de link), categoria, autor, endereço. Publicar agora, agendar ou deixar em preparo. Urgente (faixa vermelha "Agora" e botão "O que acontece agora" no cabeçalho) e Destaque (card grande na home). Prévia, Ctrl+S e rascunho salvo no navegador se a internet cair. Depois de salvar, um aviso mostra **Ver no site** e onde a publicação aparece (home, `/acontece/`, endereço próprio e faixa "Agora" se urgente).
 - **Categorias**: criar, renomear, reordenar (é a ordem dos filtros no site), excluir.
+- **Parceiros** (`#/parceiros`): lista com filtros (no site, em preparo, destaques), busca, botão rápido de "Destacar", ver no site, editar, excluir. **Novo parceiro** (`#/parceiros/novo`) tem nome, chamada, ramo (vira filtro no site), logo com fundo branco/escuro/cor da marca (sem logo, o site mostra as iniciais), foto de capa, texto "Sobre" no **mesmo editor de blocos das matérias**, contatos (WhatsApp, Instagram, site, telefone, e-mail, TikTok, Facebook: cola do jeito que tiver, `@perfil`, link ou número, e o painel normaliza e confere na hora), endereço com link do mapa, horário, benefício para seguidores com código de cupom, "Em preparo"/"Publicar no site", destaque e endereço. Mostra ao vivo como fica o card, tem Prévia do perfil, Ctrl+S e rascunho salvo no navegador. **Campo vazio não aparece no site**: sem site, nenhum ícone de site. Na edição de uma matéria, o campo **Parceiro desta matéria** liga a notícia ao parceiro: a matéria ganha o quadro "Conteúdo em parceria com" e aparece no perfil dele em "Saiu no Aqui é Rio Preto". Atalhos: `#/parceiros/editar/<id>` e `#/parceiros/endereco/<slug>` (usado pela barra do painel no site, que mostra **Novo parceiro** e **Editar este parceiro** nas páginas de parceiros).
 - **Importar** (desligado nesta primeira fase; para ligar, troque `importar: false` para `true` em `src/painel/features.ts`): traz matérias de uma base existente, sempre com revisão antes de gravar:
   - **WordPress**: Ferramentas → Exportar → Posts (arquivo `.xml`). Traz título, texto (parágrafos, imagens com legenda, vídeos do YouTube), resumo, data, categoria, autor e imagem destacada. Ignora páginas, anexos e lixeira.
   - **Planilha CSV** (`;` ou `,`), com modelo para baixar no próprio painel: `titulo;subtitulo;categoria;data;status;capa_url;autor;conteudo_html`.
@@ -209,9 +213,9 @@ Para tirar o acesso: `delete from public.editors where email = 'pessoa@exemplo.c
 - **Cada página**: `<title>` e descrição próprios, `canonical`, Open Graph e cartão do X/Twitter (imagem 1200×630), `robots` com `max-image-preview:large` (imagem grande no Google e no Discover), idioma `pt-BR`, região (`geo.*`) e link do RSS.
 - **Dados estruturados (JSON-LD)**: na home, `NewsMediaOrganization` e `WebSite`. Nas páginas internas, `BreadcrumbList` (Início › Página). Em cada matéria, `NewsArticle` com autor, data de publicação e edição, imagem, seção, contagem de palavras, `BreadcrumbList` (Início › Acontece › Categoria › Matéria) e a organização como publisher.
 - **Matéria pronta no HTML**: `/acontece/<endereço>/` sai do servidor (`api/materia.ts`) com título, linha fina, capa e **texto completo** já no HTML, além das metatags e do JSON-LD. O Google, o WhatsApp e o Facebook leem tudo sem depender de JavaScript. O texto do editor passa por uma lista fechada de tags, sem atributos nem scripts.
-- **Endereços**: `/acontece/<endereço>` redireciona (308) para a versão com barra final, que é a canônica. `/index.html` vai para `/`. Matéria inexistente responde **404** com `noindex`. O template cru (`/acontece/materia.html`), o `/painel/` e o `/api/` ficam fora do Google (`robots.txt` + `X-Robots-Tag`).
+- **Endereços**: `/acontece/<endereço>` redireciona (308) para a versão com barra final, que é a canônica. `/index.html` vai para `/`. O mesmo vale para `/parceiros/<endereço>`. Matéria ou parceiro inexistente (ou em preparo) responde **404** com `noindex`. Os templates crus (`/acontece/materia.html`, `/parceiros/parceiro.html`), o `/painel/` e o `/api/` ficam fora do Google (`robots.txt` + `X-Robots-Tag`).
 - **Mapas e feeds** (gerados na hora a partir do Supabase):
-  - `/sitemap.xml`: páginas fixas + todas as matérias publicadas, com data de edição e capa (sitemap de imagens). Cache de 10 min.
+  - `/sitemap.xml`: páginas fixas + todas as matérias e parceiros publicados, com data de edição e capa (sitemap de imagens). Cache de 10 min.
   - `/news-sitemap.xml`: formato **Google Notícias**, só as matérias das últimas 48 h. Cache de 5 min.
   - `/feed.xml`: RSS com as últimas 50 matérias.
   - `/robots.txt` aponta os dois sitemaps.
@@ -252,7 +256,7 @@ O endereço usado em canonical, imagem de compartilhamento, JSON-LD, sitemap e r
 
 ## Testes
 
-- `supabase/tests/`: stub do ambiente Supabase + testes de RLS em SQL (anônimo, editor, usuário logado sem cadastro, chave secreta). Rodam em qualquer Postgres 15+; as instruções estão no topo de cada arquivo.
+- `supabase/tests/`: stub do ambiente Supabase + testes de RLS em SQL (anônimo, editor, usuário logado sem cadastro, chave secreta) e `20_parceiros.sql` (parceiros: leitura pública só dos publicados, validação de Instagram/site/WhatsApp/cor/e-mail, endereço único, excluir parceiro solta as matérias). Rodam em qualquer Postgres 15+; as instruções estão no topo de cada arquivo.
 - Na entrega, os fluxos foram testados de ponta a ponta num navegador real contra o banco com RLS: login (senha errada, usuário sem cadastro bloqueado também na API), categorias, upload de capa, publicar/agendar/rascunho, slug repetido, filtros, importação WordPress e CSV (sem duplicar no reenvio), ajustes, home/Acontece/busca/filtro, matéria com SEO no HTML, 404 de rascunho e de agendada, sitemap e montador de pedido.
 
 ## A confirmar com o cliente

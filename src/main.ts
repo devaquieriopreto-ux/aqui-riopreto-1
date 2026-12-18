@@ -28,6 +28,7 @@ import { initUrgent } from './news/urgent';
 import { initNews } from './news/feed';
 import { initArticle } from './news/article';
 import { initRedacao } from './news/redacao';
+import { initPartners } from './parceiros';
 
 const animate = !reduceMotion;
 
@@ -65,6 +66,7 @@ async function boot() {
   const followers = initStats();
   initNews();
   void initArticle();
+  initPartners();
   initRedacao();
 
   const hero = prepareHero(animate);

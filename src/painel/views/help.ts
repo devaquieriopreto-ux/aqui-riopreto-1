@@ -121,6 +121,28 @@ const SECTIONS: Section[] = [
       ),
     ],
   },
+  {
+    id: 'parceiros',
+    title: 'Parceiros',
+    body: [
+      p('A página ', code('/parceiros/'), ' (ao lado de Notícias no menu do site) mostra os negócios parceiros. Cada um ganha uma página própria, como as matérias.'),
+      ol(
+        ['No menu ', b('Parceiros'), ', clique em ', b('Novo parceiro'), '.'],
+        ['Preencha o ', b('nome'), ', a ', b('frase de apresentação'), ' (aparece no card e no compartilhamento) e o ', b('ramo'), ' (vira filtro no site: Gastronomia, Saúde…).'],
+        ['Envie o ', b('logo'), ' (PNG com fundo transparente fica melhor) e escolha o fundo: branco, escuro ou a cor da marca. A ', b('foto'), ' é opcional e aparece no topo do card e do perfil.'],
+        ['Em ', b('Sobre o parceiro'), ', escreva como numa matéria: texto, fotos, vídeo do YouTube, post do Instagram e botões de link.'],
+        ['Em ', b('Contato e redes'), ', cole Instagram, site, WhatsApp, telefone, e-mail, TikTok e Facebook do jeito que tiver (@perfil, link, número com DDD). O painel confere e mostra ✓ quando entendeu. ', b('O que ficar vazio não aparece no site'), ': sem site, nenhum ícone de site.'],
+        ['Se tiver, preencha ', b('endereço'), ' (abre o Google Maps), ', b('horário'), ' e um ', b('benefício para seguidores'), ' (ex.: 10% de desconto), com código de cupom opcional.'],
+        ['Escolha ', b('Publicar no site'), ' e salve. A coluna da direita mostra ', b('como fica o card'), ' enquanto você preenche, e ', b('Prévia'), ' mostra a página inteira.'],
+      ),
+      ul(
+        [b('Destaque'), ': o parceiro aparece primeiro na lista, com selo. Dá para ligar direto na lista de parceiros.'],
+        [b('Matéria com parceiro'), ': no editor da matéria, escolha o parceiro na coluna da direita. A matéria ganha a caixa “Conteúdo em parceria com…” e aparece em “Saiu no Aqui é Rio Preto” no perfil dele.'],
+        [b('Tirar do ar'), ': mude para “Em preparo” e salve (o cadastro continua no painel) ou exclua.'],
+      ),
+      tip('Navegando no site com o painel aberto, a barra de baixo mostra “Editar este parceiro” no perfil dele.'),
+    ],
+  },
   ...(!FEATURES.importar ? [] : [{
     id: 'importar',
     title: 'Importar de outro site',
@@ -161,7 +183,7 @@ export function helpView(el: HTMLElement, focusId?: string) {
     h('header', { class: 'phead' },
       h('div', {},
         h('h1', { class: 'phead__title' }, 'Como publicar'),
-        h('p', { class: 'phead__sub' }, 'O passo a passo do Painel de notícias, do login até a matéria no ar.'),
+        h('p', { class: 'phead__sub' }, 'O passo a passo do Painel de notícias, do login até a matéria no ar, e como cadastrar parceiros.'),
       ),
       h('a', { class: 'pbtn pbtn--primary', href: '#/nova' }, icon('i-plus'), 'Nova publicação'),
     ),

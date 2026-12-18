@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_KEY, SUPABASE_URL, supabaseReady } from '../lib/supabase-rest';
+import type { Partner } from '../parceiros/types';
 
 export { supabaseReady };
 
@@ -25,6 +26,11 @@ export type PostRow = {
   source_ref: string | null;
   created_at: string;
   updated_at: string;
+};
+/** Parceiro (tabela partners): mesmo formato que o site lê. */
+export type PartnerRow = Partner & {
+  status: 'draft' | 'published';
+  created_at: string;
 };
 export type Category = { id: number; name: string; slug: string; description: string | null; position: number };
 

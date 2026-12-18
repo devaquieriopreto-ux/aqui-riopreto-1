@@ -13,6 +13,8 @@ export const pages = {
   home: 'index.html',
   acontece: 'acontece/index.html',
   materia: 'acontece/materia.html',
+  parceiros: 'parceiros/index.html',
+  parceiro: 'parceiros/parceiro.html',
   sobre: 'sobre/index.html',
   conteudo: 'conteudo/index.html',
   anuncie: 'anuncie/index.html',
@@ -112,8 +114,8 @@ function htmlPartials(supabaseUrl = '', seo: { google?: string; bing?: string } 
 }
 
 /* ------------------------------------------------------------------------------------------
- * Ambiente local igual à Vercel: /api/* roda as funções de api/ e /acontece/:slug
- * cai no template da matéria (em produção quem faz isso é o vercel.json).
+ * Ambiente local igual à Vercel: /api/* roda as funções de api/, /acontece/:slug
+ * cai no template da matéria e /parceiros/:slug no do parceiro (em produção quem faz isso é o vercel.json).
  * ---------------------------------------------------------------------------------------- */
 type Handler = (req: Request) => Promise<Response> | Response;
 
@@ -137,6 +139,7 @@ const send = async (res: ServerResponse, response: Response) => {
 
 function vercelEmulation(): Plugin {
   const articleRe = /^\/acontece\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?(\?.*)?$/;
+  const partnerRe = /^\/parceiros\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?(\?.*)?$/;
 
   const middleware =
     (load: (file: string) => Promise<Record<string, unknown>>, mode: 'dev' | 'preview') =>
@@ -160,6 +163,18 @@ function vercelEmulation(): Plugin {
             return res.end('Method Not Allowed');
           }
           return send(res, await fn(await toRequest(req, `http://${req.headers.host}`)));
+        }
+        const pm = url.match(partnerRe);
+        if (pm && pm[1] !== 'parceiro') {
+          if (mode === 'preview') {
+            const mod = await load(resolve(root, 'api', 'parceiro.ts'));
+            const r = await toRequest(req, `http://${req.headers.host}`);
+            const u = new URL(r.url);
+            u.pathname = '/api/parceiro';
+            u.searchParams.set('slug', pm[1]!);
+            return send(res, await (mod.GET as Handler)(new Request(u, { headers: r.headers })));
+          }
+          req.url = `/parceiros/parceiro.html${pm[2] ?? ''}`;
         }
         const m = url.match(articleRe);
         if (m && m[1] !== 'materia') {
