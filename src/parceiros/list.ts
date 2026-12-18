@@ -1,5 +1,6 @@
 import { $, gsap, reduceMotion, ScrollTrigger } from '../modules/gsap';
 import { fetchPartners, supabaseReady } from './api';
+import { RestError } from '../lib/supabase-rest';
 import { el, partnerCard, partnersMessage } from './cards';
 import type { PartnerCard } from './types';
 
@@ -102,8 +103,10 @@ export async function initPartnersList() {
     root.setAttribute('aria-busy', 'true');
     try {
       all = await fetchPartners();
-    } catch {
-      return show(partnersMessage('error'));
+    } catch (err) {
+      // 404 = tabela ainda não criada no banco (schema.sql não rodado): para o visitante é "em breve".
+      if (!(err instanceof RestError && err.status === 404)) return show(partnersMessage('error'));
+      all = [];
     }
     if (!all.length) {
       form?.closest('.feed__tools')?.setAttribute('hidden', '');

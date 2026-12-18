@@ -86,6 +86,7 @@ api/                       funções da Vercel: materia, parceiro, sitemap, clim
 supabase/
   schema.sql               banco completo (tabelas, RLS, storage, categorias, editor inicial)
   tests/                   stub do Supabase + testes de RLS
+  seeds/                   cadastros prontos para colar no SQL Editor (ex.: parceiro CMK Cogit)
 src/
   config.ts                dados da marca (fonte única)
   main.ts                  ordem de inicialização do site
